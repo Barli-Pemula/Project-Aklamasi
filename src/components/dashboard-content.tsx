@@ -36,7 +36,7 @@ import { destinations, moduleInfo, type ModuleKey } from "@/lib/sagara-data";
 import { baliMapView, projectBaliCoordinate } from "@/lib/bali-map";
 import { InteractiveMap } from "@/components/interactive-map";
 import { useDemoData } from "@/components/demo-data-provider";
-import type { GovernanceRecommendation } from "@/lib/recommendation-engine";
+import { buildRecommendations, type GovernanceRecommendation } from "@/lib/recommendation-engine";
 
 function PageHeading({ module }: { module: ModuleKey }) {
   const info = moduleInfo[module];
@@ -261,14 +261,19 @@ function PriorityCard({
 function Overview() {
   const { interventions, reports } = useDemoData();
   const [selectedDestination, setSelectedDestination] = useState("Canggu");
+  const recommendations = buildRecommendations();
+  const averageTourismIndex = Math.round(
+    destinations.reduce((total, destination) => total + destination.tourismIndex, 0) /
+      destinations.length,
+  );
   return (
     <>
       <PageHeading module="overview" />
       <div className="metric-grid">
-        <MetricCard label="Indeks kunjungan demo" value="1,28 jt" detail="simulasi 12 bulan terakhir" icon={Users} trend="+8,4%" />
-        <MetricCard label="Indeks Selatan" value={`${southernIndexShare()}%`} detail="porsi indeks simulasi, bukan kunjungan aktual" icon={Target} tone="gold" trend="+2,1%" />
+        <MetricCard label="Indeks destinasi demo" value={`${averageTourismIndex}/100`} detail="rata-rata indeks relatif, bukan jumlah kunjungan" icon={Users} />
+        <MetricCard label="Porsi indeks Selatan" value={`${southernIndexShare()}%`} detail="porsi dari total indeks demonstrasi" icon={Target} tone="gold" />
         <MetricCard label="Lokasi tekanan tinggi" value={`${destinations.filter((destination) => destination.pressure > 75).length} titik`} detail="berdasarkan skor demo" icon={ShieldAlert} tone="red" />
-        <MetricCard label="Partisipasi komunitas" value={`${reports.length + 36} laporan`} detail={`${interventions.length} intervensi dalam ruang kerja`} icon={HandHeart} tone="blue" trend="data demo" />
+        <MetricCard label="Laporan komunitas" value={`${reports.length}`} detail={`${interventions.length} intervensi demo dalam ruang kerja ini`} icon={HandHeart} tone="blue" />
       </div>
 
       <div className="overview-grid">
@@ -288,9 +293,23 @@ function Overview() {
         <section className="panel priority-panel">
           <SectionTitle title="Rekomendasi prioritas wilayah" detail="Tinjau sebelum menjadi keputusan kebijakan" />
           <div className="priority-stack">
-            <PriorityCard tone="gold" label="PENGEMBANGAN" place="Pemuteran, Buleleng" reason="Potensi ekowisata tinggi; kesiapan konektivitas dan kapasitas lokal perlu ditelaah." action="Tinjau indikator" />
-            <PriorityCard tone="red" label="PENGENDALIAN" place="Canggu, Badung" reason="Skor tekanan demo tinggi. Perlu validasi kepadatan, sampah, dan air." action="Lihat analisis tekanan" />
-            <PriorityCard tone="green" label="KONSERVASI" place="Pesisir Buleleng" reason="Peluang program konservasi berbasis komunitas dengan pemantauan berkala." action="Rencanakan intervensi" />
+            {recommendations.map((recommendation) => {
+              const tone = recommendation.category === "Pengendalian"
+                ? "red"
+                : recommendation.category === "Konservasi"
+                  ? "green"
+                  : "gold";
+              return (
+                <PriorityCard
+                  key={recommendation.id}
+                  tone={tone}
+                  label={recommendation.category.toUpperCase()}
+                  place={recommendation.targetRegion}
+                  reason={recommendation.reasoning}
+                  action="Tinjau rekomendasi"
+                />
+              );
+            })}
           </div>
           <Link href="/dashboard/ai" className="text-link priority-all-link">Jelajahi seluruh rekomendasi <ArrowRight size={14} /></Link>
         </section>
@@ -301,8 +320,8 @@ function Overview() {
           <SectionTitle title="Rangkaian tata kelola" detail="Dari analisis hingga evaluasi" />
           <div className="governance-steps">
             <div className="governance-step completed"><span><Check size={14} /></span><div><b>Analisis wilayah</b><small>Indikator demonstrasi tersedia</small></div></div>
-            <div className="governance-step active"><span>2</span><div><b>Tinjauan pemerintah</b><small>3 rekomendasi menunggu telaah</small></div></div>
-            <div className="governance-step"><span>3</span><div><b>Intervensi lapangan</b><small>4 rancangan dalam pemantauan</small></div></div>
+            <div className="governance-step active"><span>2</span><div><b>Tinjauan pemerintah</b><small>{recommendations.length} rekomendasi perlu tinjauan manusia</small></div></div>
+            <div className="governance-step"><span>3</span><div><b>Intervensi lapangan</b><small>{interventions.length} intervensi dalam ruang demo</small></div></div>
           </div>
         </section>
         <section className="panel funding-panel">
@@ -320,31 +339,53 @@ function SpatialModule() {
   const [selected, setSelected] = useState("Canggu");
   const [layer, setLayer] = useState("Tekanan lingkungan");
   const [region, setRegion] = useState("Semua wilayah");
-  const active = destinations.find((destination) => destination.name === selected) ?? destinations[2];
+  const [category, setCategory] = useState("Semua kategori");
+  const visibleDestinations = destinations.filter((destination) =>
+    (region === "Semua wilayah" || destination.region === region) &&
+    (category === "Semua kategori" || destination.category === category),
+  );
+  const active = visibleDestinations.find((destination) => destination.name === selected)
+    ?? visibleDestinations[0];
   const layers = ["Sebaran wisata", "Kepadatan wisata", "Tekanan lingkungan", "Daya dukung", "Potensi ekowisata", "Prioritas konservasi", "Pendanaan PWA"];
   return (
     <>
       <PageHeading module="spatial" />
       <div className="spatial-toolbar">
         <div className="layer-switcher" role="group" aria-label="Pilih lapisan peta">
-          {layers.map((item) => <button key={item} className={layer === item ? "layer-active" : ""} onClick={() => setLayer(item)}>{item}</button>)}
+          {layers.map((item) => <button type="button" key={item} aria-pressed={layer === item} className={layer === item ? "layer-active" : ""} onClick={() => setLayer(item)}>{item}</button>)}
         </div>
-        <label className="select-control"><Filter size={15} /><select aria-label="Filter wilayah" value={region} onChange={(event) => { setRegion(event.target.value); const first = destinations.find((destination) => event.target.value === "Semua wilayah" || destination.region === event.target.value); if (first) setSelected(first.name); }}><option>Semua wilayah</option><option>Selatan</option><option>Tengah</option><option>Utara</option><option>Timur</option></select><ChevronDown size={14} /></label>
+        <div className="map-filters">
+          <label className="select-control"><Filter size={15} /><select aria-label="Filter wilayah" value={region} onChange={(event) => { const nextRegion = event.target.value; const nextVisible = destinations.filter((destination) => (nextRegion === "Semua wilayah" || destination.region === nextRegion) && (category === "Semua kategori" || destination.category === category)); setRegion(nextRegion); if (nextVisible[0]) setSelected(nextVisible[0].name); }}><option>Semua wilayah</option><option>Selatan</option><option>Tengah</option><option>Utara</option><option>Timur</option></select><ChevronDown size={14} /></label>
+          <label className="select-control"><select aria-label="Filter kategori destinasi" value={category} onChange={(event) => { const nextCategory = event.target.value; const nextVisible = destinations.filter((destination) => (region === "Semua wilayah" || destination.region === region) && (nextCategory === "Semua kategori" || destination.category === nextCategory)); setCategory(nextCategory); if (nextVisible[0]) setSelected(nextVisible[0].name); }}><option>Semua kategori</option><option>Pantai & bahari</option><option>Budaya & alam</option><option>Pegunungan & danau</option><option>Ekowisata</option></select><ChevronDown size={14} /></label>
+          <label className="select-control destination-picker"><MapPin size={14} /><select aria-label="Pilih destinasi pada peta" value={active?.name ?? ""} onChange={(event) => setSelected(event.target.value)} disabled={visibleDestinations.length === 0}><option value="" disabled>Pilih destinasi</option>{visibleDestinations.map((destination) => <option key={destination.name} value={destination.name}>{destination.name}</option>)}</select><ChevronDown size={14} /></label>
+        </div>
       </div>
       <div className="spatial-layout">
         <section className="panel full-map-panel">
           <div className="panel-heading"><div><h2>Peta indikatif destinasi Bali</h2><p>Lapisan aktif: {layer} · {region}</p></div><span className="map-demo-chip">DATA SIMULASI</span></div>
-          <InteractiveMap selected={selected} onSelect={setSelected} layer={layer} region={region} />
-          <div className="map-legend full-map-legend"><span><i className="legend-dot red-dot" /> Intensitas relatif tinggi</span><span><i className="legend-dot gold-dot" /> Perlu telaah</span><span><i className="legend-dot green-dot" /> Indikasi relatif rendah</span><span>Batas indikatif © BIG · titik dan skor simulasi</span></div>
+          <InteractiveMap selected={active?.name ?? ""} onSelect={setSelected} layer={layer} region={region} category={category} />
+          <div className="map-legend full-map-legend"><span><i className="legend-dot red-dot" /> Sinyal relatif tinggi</span><span><i className="legend-dot gold-dot" /> Perlu telaah</span><span><i className="legend-dot green-dot" /> Sinyal relatif rendah</span><span><i className="legend-dot unavailable-dot" /> Indikator belum tersedia</span><span>Batas indikatif © BIG · indikator simulasi</span></div>
         </section>
         <aside className="panel destination-detail">
-          <div className="detail-eyebrow"><span className="status-dot status-red" /> LOKASI TERPILIH</div>
-          <h2>{active.name}</h2><p className="detail-region">{active.district} · Bali {active.region}</p>
-          <div className="detail-score"><div><span>Skor tekanan demo</span><strong>{active.pressure}<small>/100</small></strong></div><div className={`risk-pill ${active.pressure > 75 ? "risk-high" : active.pressure > 50 ? "risk-medium" : "risk-low"}`}>{active.pressure > 75 ? "Tinggi" : active.pressure > 50 ? "Sedang" : "Rendah"}</div></div>
-          <div className="detail-meter"><span style={{ width: `${active.pressure}%` }} /></div>
-          <div className="detail-facts"><div><span>Potensi ekowisata</span><b>{active.potential}/100</b></div><div><span>Kapasitas indikatif</span><b>{active.capacity}</b></div><div><span>Arus kunjungan</span><b>{active.arrivals}</b></div><div><span>Kesiapan infrastruktur</span><b>{active.infrastructureReadiness}/100</b></div><div><span>Kesiapan komunitas</span><b>{active.communityReadiness}/100</b></div></div>
-          <div className="detail-reason"><strong>Interpretasi</strong><p>Skor adalah komposit demonstrasi, bukan kapasitas ilmiah terukur. Validasi data lapangan diperlukan sebelum intervensi.</p></div>
-          <Link href="/dashboard/ai" className="button button-dark button-wide">Lihat rekomendasi <ArrowRight size={15} /></Link>
+          {active ? (
+            <>
+              <div className="detail-eyebrow"><span className="status-dot status-red" /> LOKASI TERPILIH</div>
+              <div className="destination-photo-placeholder" role="img" aria-label={`Foto ${active.name} belum diverifikasi`}>
+                <MapPin size={21} aria-hidden="true" />
+                <strong>Foto destinasi belum diverifikasi</strong>
+                <span>Foto spesifik lokasi tidak tersedia pada dataset demo.</span>
+              </div>
+              <h2>{active.name}</h2><p className="detail-region">{active.district} · Bali {active.region}</p>
+              <span className="category-chip destination-category">{active.category}</span>
+              <div className="detail-score"><div><span>Skor tekanan demo</span><strong>{active.pressure}<small>/100</small></strong></div><div className={`risk-pill ${active.pressure > 75 ? "risk-high" : active.pressure > 50 ? "risk-medium" : "risk-low"}`}>{active.pressure > 75 ? "Tinggi" : active.pressure > 50 ? "Sedang" : "Rendah"}</div></div>
+              <div className="detail-meter"><span style={{ width: `${active.pressure}%` }} /></div>
+              <div className="detail-facts"><div><span>Potensi ekowisata</span><b>{active.potential}/100 · demo</b></div><div><span>Kapasitas indikatif</span><b>{active.capacity} · demo</b></div><div><span>Arus kunjungan</span><b>{active.arrivals} · demo</b></div><div><span>Kesiapan infrastruktur</span><b>{active.infrastructureReadiness}/100 · demo</b></div><div><span>Kesiapan komunitas</span><b>{active.communityReadiness}/100 · demo</b></div></div>
+              <div className="detail-reason"><strong>Interpretasi</strong><p>Skor adalah komposit demonstrasi, bukan kapasitas ilmiah terukur. Validasi data lapangan diperlukan sebelum intervensi.</p></div>
+              <Link href="/dashboard/ai" className="button button-dark button-wide">Lihat rekomendasi <ArrowRight size={15} /></Link>
+            </>
+          ) : (
+            <div className="module-empty">Tidak ada destinasi untuk kombinasi filter ini.</div>
+          )}
         </aside>
       </div>
     </>
@@ -422,9 +463,8 @@ function isRecommendationResponse(value: unknown): value is { recommendations: G
 }
 
 function AiModule() {
-  const { interventions, addRecommendationIntervention } = useDemoData();
+  const { interventions, recommendationReviews, reviewRecommendation } = useDemoData();
   const [recommendations, setRecommendations] = useState<GovernanceRecommendation[]>([]);
-  const [reviewStatuses, setReviewStatuses] = useState<Record<string, string>>({});
   const [redistribution, setRedistribution] = useState(20);
   const [simulationRun, setSimulationRun] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -461,12 +501,21 @@ function AiModule() {
           {!loading && !loadError && recommendations.length === 0 && <div className="module-empty">Belum ada rekomendasi untuk ditampilkan.</div>}
           <div className="recommendation-list">{recommendations.map((item) => {
             const alreadyAdded = interventions.some((intervention) => intervention.sourceRecommendation === item.id);
-            const status = alreadyAdded ? "Disetujui untuk perencanaan" : reviewStatuses[item.id] ?? "Menunggu tinjauan";
+            const status = alreadyAdded
+              ? "Disetujui untuk perencanaan"
+              : recommendationReviews[item.id] ?? "Menunggu tinjauan";
             const tone = item.category === "Pengendalian" ? "red" : item.category === "Konservasi" ? "green" : "gold";
+            const statusTone = status === "Disetujui untuk perencanaan"
+              ? "approved"
+              : status === "Ditolak"
+                ? "rejected"
+                : status === "Perlu revisi"
+                  ? "revision"
+                  : "pending";
             return <article className="recommendation-item" key={item.id}>
               <div className={`recommendation-marker marker-${tone}`}><Sparkles size={16} /></div>
               <div className="recommendation-copy">
-                <div className="recommendation-meta"><span>{item.targetRegion.toUpperCase()} · {item.category.toUpperCase()}</span><span className={`state-pill state-${alreadyAdded ? "approved" : "pending"}`}>{status}</span></div>
+                <div className="recommendation-meta"><span>{item.targetRegion.toUpperCase()} · {item.category.toUpperCase()}</span><span className={`state-pill state-${statusTone}`}>{status}</span></div>
                 <h3>{item.title}</h3>
                 <p><b>Masalah:</b> {item.identifiedProblem} {item.reasoning}</p>
                 <div className="recommendation-evidence">{item.supportingIndicators.join(" · ")}</div>
@@ -474,8 +523,9 @@ function AiModule() {
                 <div className="evidence-row"><span><ShieldAlert size={13} /> Prioritas {item.priority}</span><span><CircleHelp size={13} /> Keyakinan {item.confidence.toLowerCase()}</span></div>
                 <small className="recommendation-limit">{item.limitations}</small>
                 <div className="recommendation-actions">
-                  <button className="button button-outline button-small" onClick={() => setReviewStatuses((current) => ({ ...current, [item.id]: "Perlu revisi" }))}>Minta revisi</button>
-                  <button className="button button-dark button-small" disabled={alreadyAdded} onClick={() => { addRecommendationIntervention(item); setReviewStatuses((current) => ({ ...current, [item.id]: "Disetujui untuk perencanaan" })); }}><Check size={14} /> {alreadyAdded ? "Sudah diintervensi" : "Setujui untuk perencanaan"}</button>
+                  <button className="button button-outline button-small" disabled={alreadyAdded} onClick={() => reviewRecommendation(item, "Perlu revisi")}>Minta revisi</button>
+                  <button className="button button-outline button-small" disabled={alreadyAdded} onClick={() => reviewRecommendation(item, "Ditolak")}>Tolak</button>
+                  <button className="button button-dark button-small" disabled={alreadyAdded} onClick={() => reviewRecommendation(item, "Disetujui untuk perencanaan")}><Check size={14} /> {alreadyAdded ? "Sudah diintervensi" : "Setujui untuk perencanaan"}</button>
                 </div>
               </div>
             </article>;
@@ -501,12 +551,14 @@ function EnvironmentModule() {
   const [filter, setFilter] = useState("Semua");
   const records = destinations.map((item) => ({ ...item, risk: item.pressure > 75 ? "Kritis" : item.pressure > 50 ? "Tinggi" : item.pressure > 25 ? "Sedang" : "Rendah" }));
   const filtered = records.filter((item) => filter === "Semua" || item.risk === filter);
+  const criticalCount = records.filter((item) => item.risk === "Kritis").length;
+  const highCount = records.filter((item) => item.risk === "Tinggi").length;
   return (
     <>
       <PageHeading module="environment" />
       <div className="metric-grid">
-        <MetricCard label="Sinyal kritis" value="2 lokasi" detail="skor demo 76–100" icon={ShieldAlert} tone="red" />
-        <MetricCard label="Perlu pemantauan" value="5 lokasi" detail="indikasi tekanan tinggi" icon={Activity} tone="gold" />
+        <MetricCard label="Sinyal kritis" value={`${criticalCount} lokasi`} detail="skor demo 76–100" icon={ShieldAlert} tone="red" />
+        <MetricCard label="Perlu pemantauan" value={`${highCount} lokasi`} detail="skor demo 51–75" icon={Activity} tone="gold" />
         <MetricCard label="Indikator terhubung" value="4 jenis" detail="sampah, air, lahan, kepadatan" icon={Leaf} tone="green" />
         <MetricCard label="Kapasitas terukur" value="Belum ada" detail="perlu kajian ilmiah per lokasi" icon={CircleHelp} tone="blue" />
       </div>
@@ -556,7 +608,7 @@ function PwaModule() {
 }
 
 function CommunityModule() {
-  const { reports, addReport, advanceReport } = useDemoData();
+  const { interventions, reports, addReport, advanceReport } = useDemoData();
   const [submitted, setSubmitted] = useState(false);
   const [place, setPlace] = useState("");
   const [summary, setSummary] = useState("");
@@ -577,10 +629,10 @@ function CommunityModule() {
     <>
       <PageHeading module="community" />
       <div className="metric-grid">
-        <MetricCard label="Kelompok STT aktif" value="28" detail="entri dataset demonstrasi" icon={Users} tone="green" />
-        <MetricCard label="Laporan komunitas" value={`${reports.length + 36}`} detail="total pada skenario demo" icon={MapPin} tone="gold" />
-        <MetricCard label="Kegiatan konservasi" value="12" detail="catatan aktivitas simulasi" icon={Leaf} tone="blue" />
-        <MetricCard label="Menunggu tinjauan" value="7" detail="contoh status workflow" icon={CircleHelp} tone="red" />
+        <MetricCard label="Direktori kelompok STT" value="Belum tersedia" detail="belum terhubung ke direktori mitra" icon={Users} tone="green" />
+        <MetricCard label="Laporan komunitas" value={`${reports.length}`} detail="laporan dalam demo lokal ini" icon={MapPin} tone="gold" />
+        <MetricCard label="Intervensi konservasi" value={`${interventions.filter((item) => item.category === "Konservasi").length}`} detail="tercatat dalam alur demo" icon={Leaf} tone="blue" />
+        <MetricCard label="Menunggu tinjauan" value={`${reports.filter((report) => report.state === "Dikirim" || report.state === "Ditinjau").length}`} detail="laporan demo yang belum disetujui" icon={CircleHelp} tone="red" />
       </div>
       <div className="community-grid">
         <section className="panel report-form-panel">
@@ -607,7 +659,7 @@ function CommunityModule() {
               "Dalam proses": "Tandai selesai",
             };
             const statusClass = report.state === "Dikirim" ? "status-gold" : report.state === "Ditinjau" ? "status-blue" : "status-green";
-            return <article className="community-report" key={report.id}><div className="report-type-icon"><Leaf size={16} /></div><div><div className="report-meta"><b>{report.place}</b><span>{report.category}</span></div><p>{report.summary}</p>{report.documentationName && <small className="report-documentation">Dokumentasi: {report.documentationName}</small>}<div className="report-bottom"><small>{report.createdAt} · Demo lokal</small><span className={`status-pill ${statusClass}`}>{report.state}</span></div>{nextAction[report.state] && <button className="review-report-button" onClick={() => advanceReport(report.id)}>{nextAction[report.state]} <ArrowRight size={12} /></button>}</div></article>;
+            return <article className="community-report" key={report.id}><div className="report-type-icon"><Leaf size={16} /></div><div><div className="report-meta"><b>{report.place}</b><span>{report.category}</span></div><p>{report.summary}</p>{report.documentationName && <small className="report-documentation">Dokumentasi: {report.documentationName} · nama berkas saja</small>}<div className="report-bottom"><small>{report.createdAt} · Demo lokal</small><span className={`status-pill ${statusClass}`}>{report.state}</span></div>{report.interventionId && <Link className="report-follow-up" href="/dashboard/interventions">Terhubung ke intervensi {report.interventionId.replace("community-", "")} <ArrowRight size={12} /></Link>}{nextAction[report.state] && <button className="review-report-button" onClick={() => advanceReport(report.id)}>{nextAction[report.state]} <ArrowRight size={12} /></button>}</div></article>;
           })}</div>
           {reports.length === 0 && <div className="module-empty">Belum ada laporan. Kirim laporan lapangan untuk memulai.</div>}
           <Link className="text-link community-follow-up" href="/dashboard/interventions">Lihat tindak lanjut intervensi <ArrowRight size={14} /></Link>
@@ -630,7 +682,7 @@ function InterventionsModule() {
         <div className="table-controls"><label className="table-search"><Search size={15} /><input placeholder="Cari intervensi atau wilayah" value={query} onChange={(event) => setQuery(event.target.value)} /></label></div>
         <div className="intervention-table"><div className="intervention-head"><span>INTERVENSI</span><span>KATEGORI</span><span>PENANGGUNG JAWAB</span><span>PROGRES DEMO</span><span>STATUS</span><span>AKSI TINJAUAN</span></div>
           {visible.map((item) => <div className="intervention-row" key={item.id}>
-            <div className="intervention-name"><strong>{item.title}</strong><small><MapPin size={12} /> {item.place}</small><small>Anggaran indikatif: {item.budget}</small><details className="intervention-evidence"><summary>Lihat masalah dan bukti</summary><p>{item.problem}</p><small>{item.evidence.length ? item.evidence.join(" · ") : "Belum ada indikator pendukung."}</small><p>Hasil yang diharapkan: {item.outcome}</p></details></div>
+            <div className="intervention-name"><strong>{item.title}</strong><small><MapPin size={12} /> {item.place}</small><small>Anggaran indikatif: {item.budget}</small>{item.sourceReportId && <small className="linked-report-label">Dari laporan komunitas demo</small>}<details className="intervention-evidence"><summary>Lihat masalah dan bukti</summary><p>{item.problem}</p><small>{item.evidence.length ? item.evidence.join(" · ") : "Belum ada indikator pendukung."}</small><p>Hasil yang diharapkan: {item.outcome}</p></details></div>
             <span className="category-chip">{item.category}</span>
             <div className="assignment-cell"><label><span>Instansi</span><select aria-label={`Instansi penanggung jawab ${item.title}`} value={item.lead} onChange={(event) => updateIntervention(item.id, { lead: event.target.value })}><option>Dinas Pariwisata</option><option>Dinas Lingkungan</option><option>Bappeda</option><option>Belum ditugaskan</option></select></label><label><span>Mitra</span><select aria-label={`Mitra komunitas ${item.title}`} value={item.partner} onChange={(event) => updateIntervention(item.id, { partner: event.target.value })}><option>STT setempat</option><option>STT Pemuteran</option><option>STT Canggu</option><option>STT Munduk</option><option>Pengelola destinasi</option><option>Belum ditugaskan</option></select></label></div>
             <div className="table-progress"><div className="tiny-meter"><span style={{ width: `${item.progress}%` }} /></div><small>{item.progress}%</small></div>

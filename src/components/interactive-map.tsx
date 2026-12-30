@@ -7,6 +7,7 @@ import {
   NavigationControl,
   Popup,
   ScaleControl,
+  type FilterSpecification,
   type GeoJSONSource,
   type Map as MapLibreMap,
 } from "maplibre-gl";
@@ -17,27 +18,53 @@ import { baliMapBounds } from "@/lib/bali-map";
 type MapFeature = {
   name: string;
   region: string;
+  category: string;
   pressure: number;
   potential: number;
+  tourismIndex: number;
   capacity: string;
   tone: string;
 };
 
 function getTone(destination: Destination, layer: string) {
-  if (layer === "Potensi ekowisata") {
-    return destination.potential > 74 ? "low" : destination.potential > 50 ? "medium" : "high";
+  if (layer === "Sebaran wisata" || layer === "Kepadatan wisata") {
+    return destination.tourismIndex > 75
+      ? "critical"
+      : destination.tourismIndex > 50
+        ? "high"
+        : destination.tourismIndex > 25
+          ? "medium"
+          : "low";
+  }
+  if (layer === "Tekanan lingkungan") {
+    return destination.pressure > 75
+      ? "critical"
+      : destination.pressure > 50
+        ? "high"
+        : destination.pressure > 25
+          ? "medium"
+          : "low";
   }
   if (layer === "Daya dukung") {
     return destination.capacity === "Rendah" ? "critical" : destination.capacity === "Sedang" ? "medium" : "low";
   }
   if (layer === "Pendanaan PWA") {
-    const simulatedIndex = (destination.potential * 3 + destination.pressure) % 100;
-    return simulatedIndex > 75 ? "critical" : simulatedIndex > 50 ? "high" : simulatedIndex > 25 ? "medium" : "low";
+    return "unavailable";
   }
   if (layer === "Prioritas konservasi") {
-    return destination.pressure > 75 ? "critical" : destination.potential > 74 ? "low" : "medium";
+    return destination.pressure > 60 && destination.potential > 65
+      ? "critical"
+      : destination.pressure > 50 && destination.potential > 60
+        ? "high"
+        : destination.potential > 70
+          ? "low"
+          : "medium";
   }
-  return destination.pressure > 75 ? "critical" : destination.pressure > 50 ? "high" : destination.pressure > 25 ? "medium" : "low";
+  return destination.potential > 74
+    ? "low"
+    : destination.potential > 50
+      ? "medium"
+      : "high";
 }
 
 function toFeatureCollection(
@@ -54,8 +81,10 @@ function toFeatureCollection(
       properties: {
         name: destination.name,
         region: destination.region,
+        category: destination.category,
         pressure: destination.pressure,
         potential: destination.potential,
+        tourismIndex: destination.tourismIndex,
         capacity: destination.capacity,
         tone: getTone(destination, layer),
       },
@@ -68,11 +97,13 @@ export function InteractiveMap({
   onSelect,
   layer,
   region,
+  category,
 }: {
   selected: string;
   onSelect: (name: string) => void;
   layer: string;
   region: string;
+  category: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -165,6 +196,7 @@ export function InteractiveMap({
             "high", "#bd6858",
             "medium", "#d0a457",
             "low", "#4f8c86",
+            "unavailable", "#849087",
             "#536e8e",
           ],
           "circle-radius": 6,
@@ -244,9 +276,16 @@ export function InteractiveMap({
     const source = map?.getSource("destinations") as GeoJSONSource | undefined;
     if (!mapReady || !map || !source) return;
     source.setData(toFeatureCollection(layer));
+    const filters: FilterSpecification[] = [];
+    if (region !== "Semua wilayah") {
+      filters.push(["==", ["get", "region"], region]);
+    }
+    if (category !== "Semua kategori") {
+      filters.push(["==", ["get", "category"], category]);
+    }
     map.setFilter(
       "destination-points",
-      region === "Semua wilayah" ? null : ["==", ["get", "region"], region],
+      filters.length ? (["all", ...filters] as FilterSpecification) : null,
     );
     map.setPaintProperty("destination-points", "circle-radius", [
       "case",
@@ -254,7 +293,7 @@ export function InteractiveMap({
       9,
       6,
     ]);
-  }, [layer, mapReady, region, selected]);
+  }, [category, layer, mapReady, region, selected]);
 
   return (
     <div className="interactive-map-frame">

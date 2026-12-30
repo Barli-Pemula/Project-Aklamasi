@@ -77,6 +77,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Lewati ke konten utama</a>
       {mobileOpen && (
         <button
           aria-label="Tutup menu"
@@ -129,7 +130,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   >
                     <Icon size={17} strokeWidth={active ? 2 : 1.8} />
                     <span>{item.title}</span>
-                    {key === "interventions" && <span className="nav-count">4</span>}
                   </Link>
                 );
               })}
@@ -174,7 +174,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <main className="main-column">
+      <main className="main-column" id="main-content" tabIndex={-1}>
         <header className="topbar">
           <button
             className="icon-button mobile-menu-trigger"
@@ -235,15 +235,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 <div className="notification-popover">
                   <div className="popover-title">
                     <strong>Pembaruan terbaru</strong>
-                    <span>2 baru</span>
+                    <span>CONTOH DEMO</span>
                   </div>
                   <div className="notification-item">
                     <span className="notification-icon warning"><Leaf size={15} /></span>
-                    <div><strong>Tekanan lingkungan meningkat</strong><small>Koridor Canggu · 24 menit lalu</small></div>
+                    <div><strong>Tekanan lingkungan meningkat</strong><small>Koridor Canggu · notifikasi simulasi</small></div>
                   </div>
                   <div className="notification-item">
                     <span className="notification-icon success"><ShieldCheck size={15} /></span>
-                    <div><strong>Laporan komunitas diterima</strong><small>Pemuteran · 1 jam lalu</small></div>
+                    <div><strong>Laporan komunitas diterima</strong><small>Pemuteran · notifikasi simulasi</small></div>
                   </div>
                 </div>
               )}

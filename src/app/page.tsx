@@ -21,11 +21,10 @@ export default function Home() {
   }, [router]);
 
   useEffect(() => {
-    timer.current = setTimeout(openLogin, 3400);
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [openLogin]);
+  }, []);
 
   return (
     <main className={`welcome-screen${isLeaving ? " is-leaving" : ""}`}>
@@ -42,7 +41,7 @@ export default function Home() {
           <button className="welcome-enter" onClick={openLogin}>
             Masuk ke SAGARA <ArrowRight size={17} />
           </button>
-          <div className="welcome-transition"><span /> Membuka ruang kerja Anda</div>
+          <div className="welcome-transition">Pilih peran pada halaman berikutnya untuk melanjutkan.</div>
         </div>
 
         <div className="welcome-footnote"><MapPinned size={15} /> Sistem analitik pariwisata berkelanjutan</div>

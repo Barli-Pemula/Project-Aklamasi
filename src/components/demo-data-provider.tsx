@@ -27,6 +27,7 @@ export type DemoIntervention = {
   evidence: string[];
   outcome: string;
   sourceRecommendation?: string;
+  sourceReportId?: string;
 };
 
 export type DemoReport = {
@@ -37,13 +38,24 @@ export type DemoReport = {
   state: string;
   createdAt: string;
   documentationName?: string;
+  interventionId?: string;
 };
+
+export type RecommendationReviewStatus =
+  | "Menunggu tinjauan"
+  | "Perlu revisi"
+  | "Ditolak"
+  | "Disetujui untuk perencanaan";
 
 type DemoDataContextValue = {
   interventions: DemoIntervention[];
   reports: DemoReport[];
+  recommendationReviews: Record<string, RecommendationReviewStatus>;
   storageIssue: string;
-  addRecommendationIntervention: (recommendation: GovernanceRecommendation) => void;
+  reviewRecommendation: (
+    recommendation: GovernanceRecommendation,
+    status: Exclude<RecommendationReviewStatus, "Menunggu tinjauan">,
+  ) => void;
   addDraftIntervention: () => void;
   updateIntervention: (id: string, updates: Partial<DemoIntervention>) => void;
   addReport: (report: Omit<DemoReport, "id" | "state" | "createdAt">) => void;
@@ -136,9 +148,14 @@ const initialReports: DemoReport[] = [
 function isStoredWorkflow(value: unknown): value is {
   interventions: DemoIntervention[];
   reports: DemoReport[];
+  recommendationReviews?: Record<string, RecommendationReviewStatus>;
 } {
   if (!value || typeof value !== "object") return false;
-  const record = value as { interventions?: unknown; reports?: unknown };
+  const record = value as {
+    interventions?: unknown;
+    reports?: unknown;
+    recommendationReviews?: unknown;
+  };
   if (!Array.isArray(record.interventions) || !Array.isArray(record.reports)) return false;
   const interventionsValid = record.interventions.every((item) =>
     item && typeof item === "object" &&
@@ -156,9 +173,26 @@ function isStoredWorkflow(value: unknown): value is {
     ["id", "place", "category", "summary", "state", "createdAt"]
       .every((key) => typeof (item as Record<string, unknown>)[key] === "string") &&
     ((item as Record<string, unknown>).documentationName === undefined ||
-      typeof (item as Record<string, unknown>).documentationName === "string"),
+      typeof (item as Record<string, unknown>).documentationName === "string") &&
+    ((item as Record<string, unknown>).interventionId === undefined ||
+      typeof (item as Record<string, unknown>).interventionId === "string"),
   );
-  return interventionsValid && reportsValid;
+  const reviewStatuses = [
+    "Menunggu tinjauan",
+    "Perlu revisi",
+    "Ditolak",
+    "Disetujui untuk perencanaan",
+  ];
+  const reviews = record.recommendationReviews;
+  const reviewsValid =
+    reviews === undefined ||
+    (reviews !== null &&
+      typeof reviews === "object" &&
+      !Array.isArray(reviews) &&
+      Object.values(reviews).every(
+        (status) => typeof status === "string" && reviewStatuses.includes(status),
+      ));
+  return interventionsValid && reportsValid && reviewsValid;
 }
 
 const DemoDataContext = createContext<DemoDataContextValue | null>(null);
@@ -189,7 +223,11 @@ function notifyStorageListeners() {
 }
 
 function saveWorkflow(
-  workflow: { interventions: DemoIntervention[]; reports: DemoReport[] },
+  workflow: {
+    interventions: DemoIntervention[];
+    reports: DemoReport[];
+    recommendationReviews: Record<string, RecommendationReviewStatus>;
+  },
   setStorageIssue: Dispatch<SetStateAction<string>>,
 ) {
   try {
@@ -209,28 +247,50 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
       return {
         interventions: initialInterventions,
         reports: initialReports,
+        recommendationReviews: {},
         issue: "Penyimpanan browser tidak dapat diakses untuk memuat alur demonstrasi.",
       };
     }
-    if (!snapshot) return { interventions: initialInterventions, reports: initialReports, issue: "" };
+    if (!snapshot) {
+      return {
+        interventions: initialInterventions,
+        reports: initialReports,
+        recommendationReviews: {},
+        issue: "",
+      };
+    }
     try {
       const parsed: unknown = JSON.parse(snapshot);
       if (!isStoredWorkflow(parsed)) throw new Error("format");
-      return { ...parsed, issue: "" };
+      return {
+        interventions: parsed.interventions,
+        reports: parsed.reports,
+        recommendationReviews: parsed.recommendationReviews ?? {},
+        issue: "",
+      };
     } catch {
       return {
         interventions: initialInterventions,
         reports: initialReports,
+        recommendationReviews: {},
         issue: "Data demonstrasi tersimpan tidak dapat dibaca. Gunakan pengaturan untuk memulai ulang.",
       };
     }
   }, [snapshot]);
   const interventions = parsedWorkflow.interventions;
   const reports = parsedWorkflow.reports;
+  const recommendationReviews = parsedWorkflow.recommendationReviews;
   const storageIssue = storageIssueState || parsedWorkflow.issue;
 
-  const addRecommendationIntervention = useCallback((recommendation: GovernanceRecommendation) => {
-    if (interventions.some((item) => item.sourceRecommendation === recommendation.id)) return;
+  const reviewRecommendation = useCallback((
+    recommendation: GovernanceRecommendation,
+    status: Exclude<RecommendationReviewStatus, "Menunggu tinjauan">,
+  ) => {
+    const existingIntervention = interventions.some(
+      (item) => item.sourceRecommendation === recommendation.id,
+    );
+    if (existingIntervention && status !== "Disetujui untuk perencanaan") return;
+
     const intervention: DemoIntervention = {
       id: `ai-${recommendation.id}`,
       title: recommendation.proposedIntervention,
@@ -246,8 +306,14 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
       outcome: recommendation.expectedOutcome,
       sourceRecommendation: recommendation.id,
     };
-    saveWorkflow({ interventions: [intervention, ...interventions], reports }, setStorageIssueState);
-  }, [interventions, reports]);
+    saveWorkflow({
+      interventions: existingIntervention || status !== "Disetujui untuk perencanaan"
+        ? interventions
+        : [intervention, ...interventions],
+      reports,
+      recommendationReviews: { ...recommendationReviews, [recommendation.id]: status },
+    }, setStorageIssueState);
+  }, [interventions, reports, recommendationReviews]);
 
   const addDraftIntervention = useCallback(() => {
     const intervention: DemoIntervention = {
@@ -264,15 +330,20 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
       evidence: [],
       outcome: "Belum ditentukan",
     };
-    saveWorkflow({ interventions: [intervention, ...interventions], reports }, setStorageIssueState);
-  }, [interventions, reports]);
+    saveWorkflow({
+      interventions: [intervention, ...interventions],
+      reports,
+      recommendationReviews,
+    }, setStorageIssueState);
+  }, [interventions, reports, recommendationReviews]);
 
   const updateIntervention = useCallback((id: string, updates: Partial<DemoIntervention>) => {
     saveWorkflow({
       interventions: interventions.map((item) => item.id === id ? { ...item, ...updates } : item),
       reports,
+      recommendationReviews,
     }, setStorageIssueState);
-  }, [interventions, reports]);
+  }, [interventions, reports, recommendationReviews]);
 
   const addReport = useCallback((report: Omit<DemoReport, "id" | "state" | "createdAt">) => {
     const newReport: DemoReport = {
@@ -281,20 +352,69 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
       state: "Dikirim",
       createdAt: new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date()),
     };
-    saveWorkflow({ interventions, reports: [newReport, ...reports] }, setStorageIssueState);
-  }, [interventions, reports]);
+    saveWorkflow({
+      interventions,
+      reports: [newReport, ...reports],
+      recommendationReviews,
+    }, setStorageIssueState);
+  }, [interventions, reports, recommendationReviews]);
 
   const advanceReport = useCallback((id: string) => {
     const workflow = ["Dikirim", "Ditinjau", "Disetujui", "Dalam proses", "Selesai"];
-    const updatedReports = reports.map((report) => {
-      if (report.id !== id) return report;
-      const currentIndex = workflow.indexOf(report.state);
-      return currentIndex >= 0 && currentIndex < workflow.length - 1
-        ? { ...report, state: workflow[currentIndex + 1] }
-        : report;
-    });
-    saveWorkflow({ interventions, reports: updatedReports }, setStorageIssueState);
-  }, [interventions, reports]);
+    const report = reports.find((item) => item.id === id);
+    if (!report) return;
+    const currentIndex = workflow.indexOf(report.state);
+    if (currentIndex < 0 || currentIndex >= workflow.length - 1) return;
+    const nextState = workflow[currentIndex + 1];
+    let interventionId = report.interventionId;
+    let nextInterventions = interventions;
+
+    if (nextState === "Disetujui" && !interventionId) {
+      const existing = interventions.find((item) => item.sourceReportId === report.id);
+      if (existing) {
+        interventionId = existing.id;
+      } else {
+        const intervention: DemoIntervention = {
+          id: `community-${report.id}`,
+          title: `Tindak lanjut laporan: ${report.category}`,
+          place: report.place,
+          category: report.category,
+          lead: ["Sampah", "Kualitas air", "Lingkungan"].includes(report.category)
+            ? "Dinas Lingkungan"
+            : "Dinas Pariwisata",
+          partner: "Mitra komunitas pelapor",
+          progress: 0,
+          state: "Disetujui untuk perencanaan",
+          budget: "Belum ditetapkan",
+          problem: report.summary,
+          evidence: [`Laporan komunitas demo · ${report.createdAt}`],
+          outcome: "Tindak lanjut lapangan yang dapat dipantau bersama komunitas.",
+          sourceReportId: report.id,
+        };
+        interventionId = intervention.id;
+        nextInterventions = [intervention, ...interventions];
+      }
+    }
+
+    if (interventionId && (nextState === "Dalam proses" || nextState === "Selesai")) {
+      nextInterventions = nextInterventions.map((item) => item.id === interventionId
+        ? {
+            ...item,
+            state: nextState === "Selesai" ? "Selesai" : "Berjalan",
+            progress: nextState === "Selesai" ? 100 : Math.max(item.progress, 10),
+          }
+        : item);
+    }
+
+    const updatedReports = reports.map((item) => item.id === id
+      ? { ...item, state: nextState, ...(interventionId ? { interventionId } : {}) }
+      : item);
+    saveWorkflow({
+      interventions: nextInterventions,
+      reports: updatedReports,
+      recommendationReviews,
+    }, setStorageIssueState);
+  }, [interventions, reports, recommendationReviews]);
 
   const resetDemoData = useCallback(() => {
     try {
@@ -309,8 +429,9 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
   const value = useMemo(() => ({
     interventions,
     reports,
+    recommendationReviews,
     storageIssue,
-    addRecommendationIntervention,
+    reviewRecommendation,
     addDraftIntervention,
     updateIntervention,
     addReport,
@@ -319,8 +440,9 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
   }), [
     interventions,
     reports,
+    recommendationReviews,
     storageIssue,
-    addRecommendationIntervention,
+    reviewRecommendation,
     addDraftIntervention,
     updateIntervention,
     addReport,
