@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Compass, MapPinned, Sparkles } from "lucide-react";
-import welcomePhoto from "../../public/balinese-welcome.webp";
+import welcomePhoto from "../../public/jatiluwih-welcome.jpg";
 
 export default function Home() {
   const router = useRouter();
@@ -47,29 +47,30 @@ export default function Home() {
         <div className="welcome-footnote"><MapPinned size={15} /> Sistem analitik pariwisata berkelanjutan</div>
       </section>
 
-      <section className="welcome-image" aria-label="Sambutan budaya dari Bali">
+      <section className="welcome-image" aria-label="Pemandangan sawah berteras di Jatiluwih">
         <Image
           src={welcomePhoto}
-          alt="Warga Bali mengenakan busana tradisional dalam upacara budaya"
+          alt="Sawah berteras dan perbukitan di Jatiluwih, Tabanan"
           fill
-          priority
-          sizes="(max-width: 760px) 100vw, 62vw"
+          preload
+          sizes="100vw"
           className="welcome-photo"
         />
         <div className="welcome-image-shade" />
         <div className="welcome-photo-caption">
-          <span className="photo-caption-mark"><Compass size={18} /></span>
-          <span><strong>Salam hangat dari Bali</strong><small>Satu pulau, banyak cerita, tujuan yang sama.</small></span>
+          <span className="photo-caption-mark"><MapPinned size={17} /></span>
+          <span><strong>Jatiluwih, Tabanan</strong><small>Lanskap subak, warisan Bali.</small></span>
         </div>
       </section>
-      <a
-        className="photo-credit"
-        href="https://www.pexels.com/es-es/foto/ceremonia-tradicional-balinesa-con-gente-41632759/"
-        target="_blank"
-        rel="noreferrer"
-      >
-        Foto: Pragyan Bezbaruah / Pexels
-      </a>
+      <div className="photo-credit">
+        <a href="https://commons.wikimedia.org/wiki/File:Jatiluwih_rice_terraces.jpg" target="_blank" rel="noreferrer">
+          Foto: Imacim / Wikimedia Commons
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noreferrer">
+          CC BY-SA 4.0
+        </a>
+      </div>
     </main>
   );
 }
