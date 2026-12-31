@@ -66,6 +66,32 @@ The welcome and sign-in screens use a locally stored Pexels photo by Pragyan
 Bezbaruah (`public/balinese-welcome.webp`). The selected sign-in role is only a
 demo persona; it does not enforce authorization.
 
+## Production role, database, and payment setup
+
+Copy `.env.example` to `.env.local` and configure Supabase plus Midtrans. Run
+`supabase/migrations/202612310001_sagara_roles_tickets.sql` in the Supabase SQL
+Editor. The migration preserves existing user rows and converts legacy
+`komunitas`, `pengelola`, and `pemerintah` role values to
+`pengelola_komunitas`; existing `pemerintah` users remain `pemerintah`, and
+existing or new `pengunjung` users remain active visitors. Configure Supabase Auth email/password and set RLS policies as defined
+in the migration.
+
+Required environment variables:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `MIDTRANS_SERVER_KEY`
+- `MIDTRANS_CLIENT_KEY`
+- `MIDTRANS_IS_PRODUCTION`
+- `NEXT_PUBLIC_APP_URL`
+
+Configure the Midtrans payment notification URL as:
+`https://<deployment-host>/api/payments/midtrans/webhook`.
+The webhook validates Midtrans SHA-512 signature and only creates digital tickets
+after a verified successful status. The browser redirect is not considered
+payment confirmation.
+
 The welcome photo requires no runtime image API. Do not use this prototype for
 production decisions without implementing and validating the missing identity,
 authorization, database, official data, and scientific measurement services.

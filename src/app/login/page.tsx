@@ -8,12 +8,10 @@ import { SagaraLogo } from "@/components/sagara-logo";
 import {
   ArrowLeft,
   ArrowRight,
-  Building2,
   Compass,
   Eye,
   EyeOff,
   HandHeart,
-  Landmark,
   ShieldCheck,
 } from "lucide-react";
 import welcomePhoto from "../../../public/balinese-welcome.webp";
@@ -22,26 +20,26 @@ const roles = [
   {
     id: "pemerintah",
     title: "Pemerintah",
-    detail: "Dinas & pembuat kebijakan",
-    demoEmail: "dinas@sagara.example",
+    detail: "Monitoring dan pengelolaan tata kelola pariwisata",
+    demoEmail: "pemerintah@sagara.example",
     demoPassword: "SagaraDemo2026!",
-    icon: Landmark,
+    icon: ShieldCheck,
   },
   {
-    id: "pengelola",
-    title: "Pengelola",
-    detail: "Destinasi & kawasan wisata",
-    demoEmail: "pengelola@sagara.example",
-    demoPassword: "SagaraDemo2026!",
-    icon: Building2,
-  },
-  {
-    id: "komunitas",
-    title: "Komunitas",
-    detail: "Warga lokal & STT",
+    id: "pengelola_komunitas",
+    title: "Pengelola (Komunitas)",
+    detail: "Kelola kegiatan dan destinasi komunitas",
     demoEmail: "komunitas@sagara.example",
     demoPassword: "SagaraDemo2026!",
     icon: HandHeart,
+  },
+  {
+    id: "pengunjung",
+    title: "Pengunjung",
+    detail: "Eksplorasi destinasi dan pembelian tiket",
+    demoEmail: "pengunjung@sagara.example",
+    demoPassword: "SagaraDemo2026!",
+    icon: Compass,
   },
 ] as const;
 
@@ -51,15 +49,50 @@ export default function LoginPage() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [notice, setNotice] = useState("");
-  const [selectedRole, setSelectedRole] = useState<DemoRole>("pemerintah");
+  const [registrationMode, setRegistrationMode] = useState(false);
+  const [name, setName] = useState("");
+  const [selectedRole, setSelectedRole] = useState<DemoRole>("pengunjung");
   const [email, setEmail] = useState<string>(roles[0].demoEmail);
   const [password, setPassword] = useState<string>(roles[0].demoPassword);
 
-  function enterDemo(event: React.FormEvent<HTMLFormElement>) {
+  async function enterDemo(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const roleTitle = roles.find((role) => role.id === selectedRole)?.title;
-    setNotice(`Membuka ruang kerja demo sebagai ${roleTitle}.`);
-    window.setTimeout(() => router.push(`/dashboard?role=${selectedRole}`), 650);
+    if (registrationMode) {
+      setNotice("Mendaftarkan akun...");
+      const registerResponse = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password, role: selectedRole }),
+      });
+      const registerData = await registerResponse.json();
+      if (!registerResponse.ok) {
+        setNotice(registerData.error || "Registrasi gagal.");
+        return;
+      }
+      setNotice(registerData.pending
+        ? "Pendaftaran Pengelola (Komunitas) dikirim dan menunggu verifikasi."
+        : "Registrasi berhasil. Silakan masuk.");
+      setRegistrationMode(false);
+      return;
+    }
+    setNotice("Memverifikasi akun...");
+    const response = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, role: selectedRole }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      setNotice(data.error || "Login gagal.");
+      return;
+    }
+    setNotice(`Membuka ruang kerja sebagai ${roleTitle}.`);
+    window.setTimeout(() => {
+      if (selectedRole === "pengunjung") router.push("/visitor");
+      if (selectedRole === "pengelola_komunitas") router.push("/pengelola");
+      if (selectedRole === "pemerintah") router.push("/dashboard");
+    }, 450);
   }
 
   return (
@@ -88,8 +121,8 @@ export default function LoginPage() {
         <Link href="/" className="login-back"><ArrowLeft size={15} /> Kembali</Link>
         <div className="login-card">
           <div className="login-heading"><span className="login-icon"><Compass size={20} /></span><span className="demo-badge">RUANG DEMO</span></div>
-          <h2>Selamat datang kembali.</h2>
-          <p>Pilih peran untuk melihat ruang kerja SAGARA.</p>
+          <h2>{registrationMode ? "Daftar akun baru." : "Selamat datang kembali."}</h2>
+          <p>{registrationMode ? "Pilih peran dan lengkapi data akun." : "Pilih peran untuk melihat ruang kerja SAGARA."}</p>
           <div className="role-options" role="group" aria-label="Pilih peran akun">
             {roles.map(({ id, title, detail, demoEmail, demoPassword, icon: Icon }) => (
               <button
@@ -112,14 +145,23 @@ export default function LoginPage() {
           </div>
           {notice && <div className="inline-success"><ShieldCheck size={15} />{notice}</div>}
           <form onSubmit={enterDemo} className="login-form">
+            {registrationMode && (
+              <>
+                <label htmlFor="name">Nama lengkap</label>
+                <input id="name" type="text" autoComplete="name" className="form-input" value={name} onChange={(event) => setName(event.target.value)} required />
+              </>
+            )}
             <label htmlFor="email">Alamat email</label>
             <input id="email" type="email" autoComplete="email" className="form-input" value={email} onChange={(event) => setEmail(event.target.value)} required />
             <small className="login-email-hint">Email dan sandi demo terisi otomatis sesuai peran; keduanya bisa diubah.</small>
             <label htmlFor="password">Kata sandi</label>
             <div className="password-field"><input id="password" type={showPassword ? "text" : "password"} autoComplete="off" className="form-input" value={password} onChange={(event) => setPassword(event.target.value)} required /><button type="button" className="password-toggle" aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"} onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div>
-            <button type="submit" className="button button-dark button-wide">Lanjutkan sebagai {roles.find((role) => role.id === selectedRole)?.title} <ArrowRight size={15} /></button>
+            <button type="submit" className="button button-dark button-wide">{registrationMode ? "Daftar" : "Lanjutkan"} sebagai {roles.find((role) => role.id === selectedRole)?.title} <ArrowRight size={15} /></button>
+            <button type="button" className="text-link button-as-link" onClick={() => { setRegistrationMode((value) => !value); setNotice(""); }}>
+              {registrationMode ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar"}
+            </button>
           </form>
-          <div className="login-warning"><ShieldCheck size={15} /><span>Mode demo: kredensial tidak dikirim atau disimpan. Pilihan peran hanya untuk pratinjau, otorisasi belum aktif.</span></div>
+          <div className="login-warning"><ShieldCheck size={15} /><span>Akses dibatasi berdasarkan role. Saat Supabase belum dikonfigurasi, login dan data transaksi menggunakan mode demonstrasi lokal.</span></div>
         </div>
         <div className="login-legal">SAGARA · Sistem Analitik Geospasial untuk Arah Pariwisata Berkelanjutan</div>
       </section>

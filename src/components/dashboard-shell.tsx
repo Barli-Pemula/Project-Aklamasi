@@ -25,9 +25,9 @@ import { DemoDataProvider } from "@/components/demo-data-provider";
 import { SagaraLogo } from "@/components/sagara-logo";
 
 const demoRoleDetails = {
-  pemerintah: { name: "Dewi Putri", initials: "DP", label: "PEMERINTAH" },
-  pengelola: { name: "Made Arta", initials: "MA", label: "PENGELOLA DESTINASI" },
-  komunitas: { name: "Komang Sari", initials: "KS", label: "KOMUNITAS & STT" },
+  pemerintah: { name: "Pemerintah Provinsi Bali", initials: "PB", label: "PEMERINTAH" },
+  pengelola_komunitas: { name: "Komang Sari", initials: "KS", label: "PENGELOLA (KOMUNITAS)" },
+  pengunjung: { name: "Pengunjung SAGARA", initials: "PS", label: "PENGUNJUNG" },
 } as const;
 
 type DemoRole = keyof typeof demoRoleDetails;
@@ -61,7 +61,9 @@ function subscribeToRoleChanges(onChange: () => void) {
 
 function getDemoRoleFromUrl(): DemoRole {
   const role = new URLSearchParams(window.location.search).get("role");
-  return role === "pengelola" || role === "komunitas" ? role : "pemerintah";
+  if (role === "pemerintah") return "pemerintah";
+  if (role === "pengunjung") return "pengunjung";
+  return "pengelola_komunitas";
 }
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
