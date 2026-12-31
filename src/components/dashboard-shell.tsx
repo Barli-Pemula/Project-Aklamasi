@@ -20,7 +20,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { moduleInfo, simulatedLabel, type ModuleKey } from "@/lib/sagara-data";
+import { moduleInfo, type ModuleKey } from "@/lib/sagara-data";
 import { DemoDataProvider } from "@/components/demo-data-provider";
 import { SagaraLogo } from "@/components/sagara-logo";
 
@@ -188,7 +188,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   <ShieldCheck size={15} /> Preferensi akun
                 </Link>
                 <Link href="/login">
-                  <LogOut size={15} /> Keluar dari demo
+                  <LogOut size={15} /> Keluar
                 </Link>
               </div>
             )}
@@ -246,7 +246,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 </div>
               )}
             </div>
-            <span className="topbar-demo-mode"><span className="demo-pulse" />Mode Demonstrasi</span>
             <div className="popover-wrap">
               <button
                 className={`icon-button notification-button ${notificationsOpen ? "is-selected" : ""}`}
@@ -261,15 +260,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 <div className="notification-popover">
                   <div className="popover-title">
                     <strong>Pembaruan terbaru</strong>
-                    <span>CONTOH DEMO</span>
                   </div>
                   <div className="notification-item">
                     <span className="notification-icon warning"><Leaf size={15} /></span>
-                    <div><strong>Tekanan lingkungan meningkat</strong><small>Koridor Canggu · notifikasi simulasi</small></div>
+                    <div><strong>Tekanan lingkungan meningkat</strong><small>Koridor Canggu</small></div>
                   </div>
                   <div className="notification-item">
                     <span className="notification-icon success"><ShieldCheck size={15} /></span>
-                    <div><strong>Laporan komunitas diterima</strong><small>Pemuteran · notifikasi simulasi</small></div>
+                    <div><strong>Laporan komunitas diterima</strong><small>Pemuteran</small></div>
                   </div>
                 </div>
               )}
@@ -281,13 +279,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </header>
-        <div className="demo-banner">
-          <span className="demo-pulse" />
-          <span>{simulatedLabel}</span>
-          <span className="demo-separator">|</span>
-          <span>Angka dan peta untuk eksplorasi konsep, bukan statistik resmi.</span>
-          <Link href="/dashboard/settings">Tentang data</Link>
-        </div>
         <DemoDataProvider><div className="page-content">{children}</div></DemoDataProvider>
       </main>
       <nav className="mobile-bottom-nav" aria-label="Navigasi utama">

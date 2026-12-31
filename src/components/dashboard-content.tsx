@@ -239,10 +239,6 @@ function Overview() {
   const { interventions, reports } = useDemoData();
   const [selectedDestination, setSelectedDestination] = useState("Canggu");
   const recommendations = buildRecommendations();
-  const averageTourismIndex = Math.round(
-    destinations.reduce((total, destination) => total + destination.tourismIndex, 0) /
-      destinations.length,
-  );
   const southernIndex = regionalAverage("Selatan", "tourismIndex");
   const highPressureCount = destinations.filter(
     (destination) => destination.pressure > 75,
@@ -290,19 +286,19 @@ function Overview() {
       <section className="sagara-home-metrics" aria-label="Ringkasan indikator demonstrasi">
         <article className="sagara-home-metric metric-blue">
           <span className="sagara-home-metric-icon"><Users size={22} /></span>
-          <div><strong>{destinations.length}</strong><span>Destinasi dipantau</span><small>Titik data demonstrasi</small></div>
+          <div><strong>{destinations.length}</strong><span>Destinasi dipantau</span><small>Wilayah Bali</small></div>
         </article>
         <article className="sagara-home-metric metric-green">
           <span className="sagara-home-metric-icon"><MapPin size={22} /></span>
-          <div><strong>{southernIndex}/100</strong><span>Indeks wisata Selatan</span><small>Skor relatif simulasi</small></div>
+          <div><strong>{southernIndex}/100</strong><span>Indeks wisata Selatan</span><small>Skor wilayah</small></div>
         </article>
         <article className="sagara-home-metric metric-leaf">
           <span className="sagara-home-metric-icon"><Leaf size={22} /></span>
-          <div><strong>{highPressureCount} titik</strong><span>Tekanan relatif tinggi</span><small>Skor di atas 75/100</small></div>
+          <div><strong>{highPressureCount} titik</strong><span>Tekanan relatif tinggi</span><small>Nilai di atas 75/100</small></div>
         </article>
         <article className="sagara-home-metric metric-community">
           <span className="sagara-home-metric-icon"><HandHeart size={22} /></span>
-          <div><strong>{reports.length}</strong><span>Laporan komunitas</span><small>{interventions.length} tindak lanjut demo</small></div>
+          <div><strong>{reports.length}</strong><span>Laporan komunitas</span><small>{interventions.length} tindak lanjut</small></div>
         </article>
       </section>
 
@@ -318,7 +314,7 @@ function Overview() {
             <span><i className="legend-dot gold-dot" /> Sedang</span>
             <span><i className="legend-dot orange-dot" /> Tinggi</span>
             <span><i className="legend-dot red-dot" /> Kritis</span>
-            <span className="map-demo-note">Data simulasi</span>
+            <span className="map-demo-note">Bali</span>
           </div>
         </section>
 
@@ -382,13 +378,6 @@ function Overview() {
         </Link>
       </section>
 
-      <div className="sagara-home-footnote">
-        <CircleHelp size={14} />
-        <span>Angka dan peta adalah data simulasi untuk eksplorasi konsep, bukan statistik resmi.</span>
-        <Link href="/dashboard/settings">Tentang data</Link>
-        <span className="sr-only">{reports.length} laporan komunitas dan {interventions.length} intervensi dalam demo.</span>
-        <span className="sr-only">Indeks rata rata seluruh destinasi: {averageTourismIndex} dari 100.</span>
-      </div>
     </div>
   );
 }
