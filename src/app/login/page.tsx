@@ -49,6 +49,8 @@ export default function LoginPage() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [notice, setNotice] = useState("");
+  const [noticeIsError, setNoticeIsError] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [registrationMode, setRegistrationMode] = useState(false);
   const [name, setName] = useState("");
   const [selectedRole, setSelectedRole] = useState<DemoRole>("pengunjung");
@@ -57,42 +59,55 @@ export default function LoginPage() {
 
   async function enterDemo(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
     const roleTitle = roles.find((role) => role.id === selectedRole)?.title;
-    if (registrationMode) {
-      setNotice("Mendaftarkan akun...");
-      const registerResponse = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password, role: selectedRole }),
-      });
-      const registerData = await registerResponse.json();
-      if (!registerResponse.ok) {
-        setNotice(registerData.error || "Registrasi gagal.");
+    setSubmitting(true);
+    setNoticeIsError(false);
+    try {
+      if (registrationMode) {
+        setNotice("Mendaftarkan akun...");
+        const registerResponse = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password, role: selectedRole }),
+          signal: AbortSignal.timeout(15000),
+        });
+        const registerData = await registerResponse.json().catch(() => null);
+        if (!registerResponse.ok || !registerData) {
+          setNotice(registerData?.error || "Registrasi gagal. Silakan coba lagi.");
+          setNoticeIsError(true);
+          return;
+        }
+        setNotice(registerData.pending
+          ? "Pendaftaran Pengelola (Komunitas) dikirim dan menunggu verifikasi."
+          : "Registrasi berhasil. Silakan masuk.");
+        setRegistrationMode(false);
         return;
       }
-      setNotice(registerData.pending
-        ? "Pendaftaran Pengelola (Komunitas) dikirim dan menunggu verifikasi."
-        : "Registrasi berhasil. Silakan masuk.");
-      setRegistrationMode(false);
-      return;
-    }
-    setNotice("Memverifikasi akun...");
-    const response = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password, role: selectedRole }),
-    });
-    const data = await response.json();
-    if (!response.ok) {
-      setNotice(data.error || "Login gagal.");
-      return;
-    }
-    setNotice(`Membuka ruang kerja sebagai ${roleTitle}.`);
-    window.setTimeout(() => {
+
+      setNotice("Memverifikasi akun...");
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, role: selectedRole }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.user) {
+        setNotice(data?.error || "Login gagal. Silakan coba lagi.");
+        setNoticeIsError(true);
+        return;
+      }
+      setNotice(`Membuka ruang kerja sebagai ${roleTitle}.`);
       if (selectedRole === "pengunjung") router.push("/visitor");
       if (selectedRole === "pengelola_komunitas") router.push("/pengelola");
       if (selectedRole === "pemerintah") router.push("/dashboard");
-    }, 450);
+    } catch {
+      setNotice("Server tidak merespons. Periksa koneksi lalu coba lagi.");
+      setNoticeIsError(true);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -143,7 +158,7 @@ export default function LoginPage() {
               </button>
             ))}
           </div>
-          {notice && <div className="inline-success"><ShieldCheck size={15} />{notice}</div>}
+          {notice && <div className={noticeIsError ? "inline-error" : "inline-success"} role={noticeIsError ? "alert" : "status"}><ShieldCheck size={15} />{notice}</div>}
           <form onSubmit={enterDemo} className="login-form">
             {registrationMode && (
               <>
@@ -156,7 +171,7 @@ export default function LoginPage() {
             <small className="login-email-hint">Email dan sandi demo terisi otomatis sesuai peran; keduanya bisa diubah.</small>
             <label htmlFor="password">Kata sandi</label>
             <div className="password-field"><input id="password" type={showPassword ? "text" : "password"} autoComplete="off" className="form-input" value={password} onChange={(event) => setPassword(event.target.value)} required /><button type="button" className="password-toggle" aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"} onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div>
-            <button type="submit" className="button button-dark button-wide">{registrationMode ? "Daftar" : "Lanjutkan"} sebagai {roles.find((role) => role.id === selectedRole)?.title} <ArrowRight size={15} /></button>
+            <button type="submit" className="button button-dark button-wide" disabled={submitting}>{submitting ? (registrationMode ? "Mendaftarkan..." : "Memverifikasi...") : registrationMode ? "Daftar" : "Lanjutkan"} sebagai {roles.find((role) => role.id === selectedRole)?.title} {!submitting && <ArrowRight size={15} />}</button>
             <button type="button" className="text-link button-as-link" onClick={() => { setRegistrationMode((value) => !value); setNotice(""); }}>
               {registrationMode ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar"}
             </button>

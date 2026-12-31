@@ -1,3 +1,4 @@
+import { verifySessionPayload } from "@/lib/session-token";
 import { NextRequest, NextResponse } from "next/server";
 
 export function proxy(request: NextRequest) {
@@ -13,8 +14,11 @@ export function proxy(request: NextRequest) {
   try {
     const envelope = JSON.parse(Buffer.from(sessionCookie, "base64url").toString("utf8")) as {
       payload?: string;
+      signature?: string;
     };
-    if (!envelope.payload) throw new Error("Invalid session");
+    if (!envelope.payload || !envelope.signature || !verifySessionPayload(envelope.payload, envelope.signature)) {
+      throw new Error("Invalid session");
+    }
     const session = JSON.parse(Buffer.from(envelope.payload, "base64url").toString("utf8")) as {
       role?: string;
     };

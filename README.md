@@ -85,6 +85,7 @@ Required environment variables:
 - `MIDTRANS_CLIENT_KEY`
 - `MIDTRANS_IS_PRODUCTION`
 - `NEXT_PUBLIC_APP_URL`
+- `SAGARA_SESSION_SECRET` (a long random secret; generate with `openssl rand -hex 32`)
 
 Configure the Midtrans payment notification URL as:
 `https://<deployment-host>/api/payments/midtrans/webhook`.

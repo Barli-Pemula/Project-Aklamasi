@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import { encodeSession } from "@/lib/auth";
 import { normalizeRole } from "@/lib/roles";
+import { hasSessionSecret } from "@/lib/session-token";
 import { hasSupabase, supabaseAuth, supabaseRest } from "@/lib/supabase";
 
 export async function POST(request: Request) {
+  if (!hasSessionSecret()) {
+    return NextResponse.json({ error: "Login belum tersedia: SAGARA_SESSION_SECRET belum dikonfigurasi di server." }, { status: 503 });
+  }
   const body = await request.json();
   const email = String(body.email || "").trim().toLowerCase();
   const password = String(body.password || "");
