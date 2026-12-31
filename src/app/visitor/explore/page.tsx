@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import { CalendarDays, Check, MapPin, Search, TicketCheck } from "lucide-react";
 import { visitorDestinations } from "@/lib/destination-store";
@@ -54,11 +55,19 @@ export default function ExplorePage() {
               <button type="button" className="destination-select" onClick={() => setSelectedId(destination.id)} aria-label={`Pilih ${destination.name}`}>
                 {selected.id === destination.id && <Check size={14} />}
               </button>
-              <span className="destination-category">{destination.category}</span>
-              <h3>{destination.name}</h3>
-              <p>{destination.description}</p>
-              <div className="facility-list">{destination.facilities.slice(0, 3).map((facility) => <span key={facility}>{facility}</span>)}</div>
-              <div className="destination-meta"><span><MapPin size={14} /> {destination.district}</span><strong>Rp {destination.ticketPrice.toLocaleString("id-ID")}</strong></div>
+              <div className="destination-photo">
+                <Image src={destination.photo} alt={destination.photoAlt} fill sizes="(max-width: 680px) 100vw, 50vw" />
+                {destination.photoCreditUrl
+                  ? <a className="destination-photo-credit" href={destination.photoCreditUrl} target="_blank" rel="license noreferrer">{destination.photoCredit}</a>
+                  : <span className="destination-photo-credit">{destination.photoCredit}</span>}
+              </div>
+              <div className="destination-card-body">
+                <span className="destination-category">{destination.category}</span>
+                <h3>{destination.name}</h3>
+                <p>{destination.description}</p>
+                <div className="facility-list">{destination.facilities.slice(0, 3).map((facility) => <span key={facility}>{facility}</span>)}</div>
+                <div className="destination-meta"><span><MapPin size={14} /> {destination.district}</span><strong>Rp {destination.ticketPrice.toLocaleString("id-ID")}</strong></div>
+              </div>
             </article>
           ))}
         </div>

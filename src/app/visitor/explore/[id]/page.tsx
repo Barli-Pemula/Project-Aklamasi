@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { CalendarDays, MapPin, Star, TicketCheck } from "lucide-react";
 import { notFound } from "next/navigation";
 import { visitorDestinations } from "@/lib/destination-store";
@@ -17,11 +18,16 @@ export default async function DestinationDetailPage({
   return (
     <div>
       <section className="destination-detail-hero" aria-label={`Foto utama ${destination.name}`}>
+        <Image src={destination.photo} alt={destination.photoAlt} fill sizes="100vw" />
+        <div className="destination-detail-shade" />
         <div style={{ position: "absolute", left: 24, bottom: 24, maxWidth: 620, padding: 18, borderRadius: 12, background: "rgba(255,255,255,.92)" }}>
           <span className="destination-category">{destination.category}</span>
           <h1 style={{ margin: "6px 0" }}>{destination.name}</h1>
           <p style={{ display: "flex", alignItems: "center", gap: 8, margin: 0 }}><MapPin size={15} /> {destination.district}, Bali</p>
         </div>
+        {destination.photoCreditUrl
+          ? <a className="destination-photo-credit destination-detail-credit" href={destination.photoCreditUrl} target="_blank" rel="license noreferrer">{destination.photoCredit}</a>
+          : <span className="destination-photo-credit destination-detail-credit">{destination.photoCredit}</span>}
       </section>
       <section className="visitor-section">
         <div className="destination-meta"><span><MapPin size={14} /> Lokasi: {destination.district}</span><span><Star size={14} /> Rating belum tersedia</span></div>

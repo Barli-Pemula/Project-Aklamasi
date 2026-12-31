@@ -1170,12 +1170,118 @@ button, a { touch-action: manipulation; }
   .visitor-bottom-nav a:hover { color: var(--forest-700); }
   .visitor-header { position: sticky; }
   .visitor-main { padding-bottom: 104px; }
-  .visitor-header { flex-wrap: wrap; gap: 10px; }
-  .visitor-header nav { order: 3; width: 100%; justify-content: space-around; margin: 0; border-top: 1px solid var(--line); padding-top: 8px; }
-  .visitor-main { padding: 24px 16px 48px; }
+  .visitor-header { justify-content: space-between; flex-wrap: nowrap; gap: 12px; }
+  .visitor-header nav { display: none; }
+  .visitor-main { padding: 24px 16px calc(104px + env(safe-area-inset-bottom)); }
   .visitor-hero { align-items: flex-start; flex-direction: column; padding: 24px; }
   .destination-grid, .destination-grid-wide { grid-template-columns: 1fr; }
   .explore-tools { grid-template-columns: 1fr; }
   .visitor-section-heading { align-items: flex-start; flex-direction: column; }
   .transaction-card { grid-template-columns: 1fr; }
+}
+
+.destination-card { overflow: hidden; padding: 0; }
+.destination-photo {
+  position: relative;
+  height: 176px;
+  overflow: hidden;
+  background: #e5ece4;
+}
+.destination-photo img { object-fit: cover; transition: transform .3s ease; }
+.destination-card:hover .destination-photo img { transform: scale(1.035); }
+.destination-photo-credit {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  left: 10px;
+  z-index: 1;
+  width: fit-content;
+  max-width: calc(100% - 20px);
+  padding: 5px 8px;
+  overflow: hidden;
+  color: white;
+  border-radius: 6px;
+  background: rgba(23,61,50,.78);
+  font-size: 9px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.destination-photo-credit:hover { background: var(--forest-950); }
+.destination-card-body { padding: 18px 20px 20px; }
+.destination-detail-hero > img { object-fit: cover; }
+.destination-detail-shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 42%, rgba(23,61,50,.34)); }
+.destination-detail-credit { right: 14px; bottom: 14px; left: auto; z-index: 2; }
+
+.app-shell .sidebar { background: var(--forest-900); }
+.app-shell .sidebar::before {
+  background:
+    linear-gradient(180deg, #214a3b 0%, rgba(33,74,59,.76) 37%, rgba(33,74,59,.2) 75%, #214a3b 100%),
+    url("/jatiluwih-welcome.jpg") center 58% / cover no-repeat;
+}
+.app-shell .sidebar .brand-mark { color: var(--forest-950); background: #dce9d8; }
+.app-shell .nav-link-active { background: var(--forest-700); }
+.app-shell .nav-link-active::before { background: #e8c675; }
+.app-shell .main-column { background: var(--ivory); }
+.app-shell .main-column.is-overview { background: #f7f6f0; }
+.app-shell .main-column.is-overview .topbar {
+  border-bottom-color: var(--line);
+  background: #fbfaf6;
+}
+.app-shell .main-column.is-overview .global-search {
+  color: var(--forest-800);
+  border-color: #e3e5dd;
+  background: white;
+}
+.app-shell .main-column.is-overview .global-search input { color: var(--forest-950); }
+.app-shell .main-column.is-overview .global-search kbd { color: var(--muted); }
+.app-shell .main-column.is-overview .notification-button { color: var(--forest-900); }
+.app-shell .main-column.is-overview .avatar { background: var(--forest-700); }
+.app-shell .sagara-hero { background: var(--forest-900); }
+.app-shell .sagara-hero-shade {
+  background: linear-gradient(90deg, rgba(17,48,39,.88) 0%, rgba(23,61,50,.62) 45%, rgba(23,61,50,.06) 100%), linear-gradient(0deg, rgba(17,48,39,.28), transparent 55%);
+}
+.app-shell .sagara-hero-copy h1 { font-family: var(--font-jakarta), sans-serif; font-style: normal; }
+.app-shell .sagara-hero-link { color: var(--forest-950); background: #f0cc7f; }
+.app-shell .sagara-hero-link:hover { background: #f6d997; }
+.app-shell .sagara-home-metric {
+  border-color: #e3e5dd;
+  box-shadow: 0 4px 14px rgba(24,47,37,.055);
+}
+.app-shell .sagara-home-metric-icon { color: var(--forest-700); background: var(--forest-50); }
+.app-shell .metric-green .sagara-home-metric-icon,
+.app-shell .metric-leaf .sagara-home-metric-icon { color: #26724f; background: #e5f0e5; }
+.app-shell .sagara-home-metric strong,
+.app-shell .sagara-home-metric > div > span { color: var(--forest-950); }
+.app-shell .sagara-home-metric small { color: var(--muted); }
+.app-shell .sagara-home-metric > svg path { stroke: #63836a; }
+.app-shell .sagara-home .panel { border-color: #e3e5dd; box-shadow: 0 5px 15px rgba(24,47,37,.055); }
+.app-shell .sagara-section-heading h2,
+.app-shell .sagara-recommendation-copy h3 { color: var(--forest-950); }
+.app-shell .sagara-section-heading .text-link,
+.app-shell .sagara-home-footnote a { color: var(--forest-700); }
+.app-shell .recommendation-landscape {
+  background: radial-gradient(ellipse at 72% 25%, rgba(192,224,179,.72), transparent 24%), linear-gradient(145deg, #8eae87 0%, #426c52 52%, #173d32 100%);
+}
+.app-shell .sagara-recommendation-copy p,
+.app-shell .sagara-recommendation-facts span { color: #59685e; }
+.app-shell .sagara-recommendation-open { color: var(--forest-800); background: var(--forest-50); }
+.app-shell .sagara-recommendation-open:hover { background: var(--forest-100); }
+.app-shell .sagara-home-link { border-color: #e3e5dd; background: #f1f4ef; }
+.app-shell .trusted-data-link,
+.app-shell .community-link { background: #f1f4ef; }
+.app-shell .sagara-home-link strong { color: var(--forest-950); }
+.app-shell .sagara-home-link small { color: var(--muted); }
+.app-shell .sagara-home-link > svg { color: var(--forest-700); }
+
+@media (max-width: 680px) {
+  .pengelola-bottom-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .app-shell .main-column.is-overview .topbar { background: #fbfaf6; }
+  .app-shell .main-column.is-overview .mobile-brand { color: var(--forest-950); }
+  .app-shell .main-column.is-overview .global-search-wrap.search-open .global-search { border-color: #d4ded4; }
+  .app-shell .mobile-bottom-nav {
+    border-top-color: var(--line);
+    background: rgba(251,250,246,.97);
+    box-shadow: 0 -7px 24px rgba(24,47,37,.08);
+  }
 }

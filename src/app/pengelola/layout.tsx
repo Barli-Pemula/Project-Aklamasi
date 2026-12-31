@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, Users, CalendarDays, Bell, UserRound } from "lucide-react";
+import { Activity, Users, CalendarDays, TicketCheck } from "lucide-react";
 import { SagaraLogo } from "@/components/sagara-logo";
 
 export default function PengelolaLayout({ children }: { children: React.ReactNode }) {
@@ -16,12 +16,11 @@ export default function PengelolaLayout({ children }: { children: React.ReactNod
         </form>
       </header>
       <main className="visitor-main">{children}</main>
-      <nav className="visitor-bottom-nav" aria-label="Navigasi utama Pengelola">
+      <nav className="visitor-bottom-nav pengelola-bottom-nav" aria-label="Navigasi utama Pengelola">
         <Link href="/pengelola"><Activity size={20} /><span>Dashboard</span></Link>
-        <Link href="/pengelola"><CalendarDays size={20} /><span>Kegiatan</span></Link>
-        <Link href="/pengelola"><Users size={20} /><span>Komunitas</span></Link>
-        <Link href="/pengelola"><Bell size={20} /><span>Notifikasi</span></Link>
-        <Link href="/pengelola"><UserRound size={20} /><span>Profil</span></Link>
+        <Link href="/pengelola#activities"><CalendarDays size={20} /><span>Kegiatan</span></Link>
+        <Link href="/pengelola#community-profile"><Users size={20} /><span>Komunitas</span></Link>
+        <Link href="/pengelola/validate"><TicketCheck size={20} /><span>Validasi</span></Link>
       </nav>
     </div>
   );
