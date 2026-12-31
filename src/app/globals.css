@@ -1035,6 +1035,7 @@ button, a { touch-action: manipulation; }
 
 .sagara-logo-image { position: relative; display: block; flex: 0 0 auto; overflow: hidden; background: transparent; }
 .sagara-logo-image img { object-fit: cover; object-position: center 42%; filter: contrast(1.12) saturate(1.08); transform: scale(1.06); }
+.sagara-logo-sidebar img, .sagara-logo-mobile img { filter: brightness(0) saturate(100%) invert(27%) sepia(19%) saturate(1150%) hue-rotate(105deg) brightness(91%) contrast(91%); }
 .sagara-logo-welcome { width: 200px; height: 60px; border-radius: 7px; }
 .sagara-logo-sidebar { width: 166px; max-width: 100%; height: 50px; }
 .sagara-logo-mobile { width: 124px; height: 37px; border-radius: 4px; }
@@ -1065,9 +1066,6 @@ button, a { touch-action: manipulation; }
 
 @media (max-width: 680px) {
   .sagara-logo-mobile { width: 116px; height: 35px; }
-  .mobile-brand .sagara-logo-mobile img {
-    filter: brightness(0) saturate(100%) invert(27%) sepia(19%) saturate(1150%) hue-rotate(105deg) brightness(91%) contrast(91%);
-  }
   .sagara-logo-login { width: 165px; height: 50px; }
   .sagara-home-metric { min-height: 132px; }
   .sagara-trend-panel { padding: 16px 14px 14px; }
