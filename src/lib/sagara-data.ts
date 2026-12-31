@@ -149,4 +149,4 @@ export const destinations: Destination[] = [
   { name: "Candidasa", region: "Timur", district: "Karangasem", category: "Pantai & bahari", lat: -8.51, lon: 115.57, pressure: 33, potential: 61, tourismIndex: 39, infrastructureReadiness: 50, localEconomicOpportunity: 54, communityReadiness: 65, arrivals: "Sedang", capacity: "Sedang" },
 ];
 
-export const simulatedLabel = "MODE DEMONSTRASI — DATA SIMULASI";
+export const simulatedLabel = "MODE DEMONSTRASI DATA SIMULASI";

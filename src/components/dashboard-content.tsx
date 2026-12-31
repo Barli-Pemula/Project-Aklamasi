@@ -1,10 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   Activity,
-  ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
   BarChart3,
@@ -106,72 +106,6 @@ function SectionTitle({
   );
 }
 
-function ArrivalChart() {
-  const [period, setPeriod] = useState("12 bulan");
-  const points = period === "3 bulan"
-    ? [66, 75, 88]
-    : period === "6 bulan"
-      ? [52, 59, 63, 72, 78, 88]
-      : [42, 48, 45, 54, 59, 52, 65, 63, 72, 67, 82, 88];
-  const line = points.map((point, index) => `${(index / (points.length - 1)) * 506},${128 - point}`).join(" ");
-  const area = `0,128 ${line} 506,128`;
-  const currentIndex = points.at(-1) ?? 0;
-  const xLabels = period === "3 bulan"
-    ? ["Sep", "Okt", "Nov"]
-    : period === "6 bulan"
-      ? ["Jun", "Jul", "Agu", "Sep", "Okt", "Nov"]
-      : ["Jan", "Mar", "Mei", "Jul", "Sep", "Nov"];
-  return (
-    <section className="panel chart-panel">
-      <div className="panel-heading">
-        <div><h2>Arus kunjungan terindikasi</h2><p>Indeks demonstrasi · perubahan relatif per bulan</p></div>
-        <select aria-label="Periode grafik" value={period} onChange={(event) => setPeriod(event.target.value)}>
-          <option>12 bulan</option><option>6 bulan</option><option>3 bulan</option>
-        </select>
-      </div>
-      <div className="chart-summary"><strong>Indeks {currentIndex}</strong><span className="positive-change"><ArrowUpRight size={14} /> {period === "3 bulan" ? "5,2%" : period === "6 bulan" ? "6,8%" : "8,4%"}</span><small>dibanding periode sebelumnya · simulasi</small></div>
-      <div className="line-chart-wrap">
-        <div className="chart-y-labels"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
-        <svg className="line-chart" viewBox="0 0 506 145" role="img" aria-label="Grafik tren indeks kunjungan demonstrasi">
-          <defs><linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#27845b" stopOpacity=".17" /><stop offset="100%" stopColor="#27845b" stopOpacity="0" /></linearGradient></defs>
-          {[0, 32, 64, 96, 128].map((y) => <line key={y} x1="0" x2="506" y1={y} y2={y} className="chart-grid-line" />)}
-          <polygon points={area} fill="url(#chart-fill)" />
-          <polyline points={line} fill="none" stroke="#27845b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="506" cy="40" r="4" fill="#27845b" stroke="white" strokeWidth="2" />
-        </svg>
-      </div>
-      <div className="chart-x-labels">{xLabels.map((label) => <span key={label}>{label}</span>)}</div>
-      <div className="chart-note"><span className="legend-dot green-dot" /> Indeks kunjungan <span className="chart-note-muted">Sumber: dataset simulasi SAGARA</span></div>
-    </section>
-  );
-}
-
-function RegionBars() {
-  const regions = ["Selatan", "Tengah", "Timur", "Utara"].map((name) => ({
-    name,
-    value: regionalAverage(name, "tourismIndex"),
-    visits: String(regionalAverage(name, "tourismIndex")),
-  }));
-  const southIndex = regionalAverage("Selatan", "tourismIndex");
-  const northIndex = regionalAverage("Utara", "tourismIndex");
-  return (
-    <section className="panel region-panel">
-      <SectionTitle title="Konsentrasi wilayah" detail="Indeks relatif dalam dataset demo" />
-      <div className="region-bars">
-        {regions.map((region, index) => (
-          <div className="region-row" key={region.name}>
-            <span className="region-name">{region.name}</span>
-            <div className="bar-track"><span className={`bar-fill bar-${index}`} style={{ width: `${region.value}%` }} /></div>
-            <strong>{region.visits} idx</strong>
-          </div>
-        ))}
-      </div>
-      <div className="region-insight"><span className="insight-mark"><ArrowDownRight size={14} /></span><span>Indeks Selatan sekitar <b>{(southIndex / northIndex).toFixed(1)}×</b> indeks Utara dalam dataset demo.</span></div>
-      <Link href="/dashboard/equity" className="text-link">Lihat analisis pemerataan <ArrowRight size={14} /></Link>
-    </section>
-  );
-}
-
 function regionalAverage(
   region: string,
   indicator: "tourismIndex" | "pressure" | "potential" | "infrastructureReadiness" | "localEconomicOpportunity" | "communityReadiness",
@@ -179,14 +113,6 @@ function regionalAverage(
   const locations = destinations.filter((destination) => destination.region === region);
   if (!locations.length) return 0;
   return Math.round(locations.reduce((total, destination) => total + destination[indicator], 0) / locations.length);
-}
-
-function southernIndexShare() {
-  const allIndex = destinations.reduce((total, destination) => total + destination.tourismIndex, 0);
-  const southernIndex = destinations
-    .filter((destination) => destination.region === "Selatan")
-    .reduce((total, destination) => total + destination.tourismIndex, 0);
-  return Math.round((southernIndex / allIndex) * 100);
 }
 
 function BaliMap({
@@ -235,26 +161,63 @@ function BaliMap({
   );
 }
 
-function PriorityCard({
-  tone,
-  label,
-  place,
-  reason,
-  action,
-}: {
-  tone: "gold" | "red" | "green";
-  label: string;
-  place: string;
-  reason: string;
-  action: string;
-}) {
+function RegionalIndexChart() {
+  const regions = ["Utara", "Tengah", "Timur", "Selatan"].map((name) => ({
+    name,
+    value: regionalAverage(name, "tourismIndex"),
+  }));
+  const chartPoints = regions.map(({ name, value }, index) => ({
+    name,
+    value,
+    x: 55 + index * 92,
+    y: 143 - (value / 100) * 112,
+  }));
+  const linePath = chartPoints
+    .map(({ x, y }, index) => `${index === 0 ? "M" : "L"} ${x} ${y}`)
+    .join(" ");
+  const firstPoint = chartPoints[0];
+  const lastPoint = chartPoints[chartPoints.length - 1];
+  const areaPath = `${linePath} L ${lastPoint.x} 143 L ${firstPoint.x} 143 Z`;
+
   return (
-    <article className={`priority-card priority-${tone}`}>
-      <div className="priority-top"><span className="priority-tag">{label}</span></div>
-      <h3>{place}</h3>
-      <p>{reason}</p>
-      <div className="priority-action"><span>{action}</span><ArrowRight size={14} /></div>
-    </article>
+    <section className="panel sagara-trend-panel">
+      <div className="sagara-section-heading">
+        <div><h2><BarChart3 size={18} /> Indeks pariwisata per wilayah</h2><p>Rata-rata indeks simulasi · skala 0–100</p></div>
+      </div>
+      <svg
+        className="sagara-regional-chart"
+        viewBox="0 0 360 190"
+        role="img"
+        aria-label={`Perbandingan indeks pariwisata simulasi per wilayah: ${regions.map(({ name, value }) => `${name} ${value}`).join(", ")} dari 100. Perbandingan ini bukan tren waktu.`}
+      >
+        <defs>
+          <linearGradient id="regional-chart-gradient" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor="#467653" stopOpacity=".16" />
+            <stop offset="100%" stopColor="#467653" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {[100, 50, 0].map((tick) => {
+          const y = 31 + ((100 - tick) / 100) * 112;
+          return (
+            <g key={tick}>
+              <line className="regional-chart-grid" x1="46" x2="340" y1={y} y2={y} />
+              <text className="regional-chart-scale" x="37" y={y + 4}>{tick}</text>
+            </g>
+          );
+        })}
+        <path className="regional-chart-area" d={areaPath} />
+        <path className="regional-chart-line" d={linePath} />
+        {chartPoints.map(({ name, value, x, y }) => (
+          <g key={name}>
+            <title>{name}: {value} dari 100</title>
+            <circle className="regional-chart-point" cx={x} cy={y} r="4.5" />
+            <text className="regional-chart-value" x={x} y={y - 11}>{value}</text>
+            <text className="regional-chart-region" x={x} y="166">{name}</text>
+          </g>
+        ))}
+      </svg>
+      <div className="sagara-chart-caption"><span><i /> Indeks relatif 0 hingga 100</span><small>Perbandingan wilayah, bukan tren waktu</small></div>
+    </section>
   );
 }
 
@@ -266,72 +229,153 @@ function Overview() {
     destinations.reduce((total, destination) => total + destination.tourismIndex, 0) /
       destinations.length,
   );
+  const southernIndex = regionalAverage("Selatan", "tourismIndex");
+  const highPressureCount = destinations.filter(
+    (destination) => destination.pressure > 75,
+  ).length;
+  const featuredRecommendation = recommendations[0];
+  const featuredDestination = destinations.find(
+    (destination) =>
+      `${destination.name}, ${destination.district}` ===
+      featuredRecommendation.targetRegion,
+  );
+
   return (
-    <>
-      <PageHeading module="overview" />
-      <div className="metric-grid">
-        <MetricCard label="Indeks destinasi demo" value={`${averageTourismIndex}/100`} detail="rata-rata indeks relatif, bukan jumlah kunjungan" icon={Users} />
-        <MetricCard label="Porsi indeks Selatan" value={`${southernIndexShare()}%`} detail="porsi dari total indeks demonstrasi" icon={Target} tone="gold" />
-        <MetricCard label="Lokasi tekanan tinggi" value={`${destinations.filter((destination) => destination.pressure > 75).length} titik`} detail="berdasarkan skor demo" icon={ShieldAlert} tone="red" />
-        <MetricCard label="Laporan komunitas" value={`${reports.length}`} detail={`${interventions.length} intervensi demo dalam ruang kerja ini`} icon={HandHeart} tone="blue" />
-      </div>
+    <div className="sagara-home">
+      <section className="sagara-hero">
+        <Image
+          src="/jatiluwih-welcome.jpg"
+          alt="Sawah berteras di Jatiluwih, Tabanan"
+          fill
+          preload
+          sizes="(max-width: 680px) 100vw, calc(100vw - 200px)"
+          className="sagara-hero-photo"
+        />
+        <div className="sagara-hero-shade" />
+        <div className="sagara-hero-copy">
+          <span className="sagara-hero-kicker"><Leaf size={15} /> Pariwisata dan alam tumbuh bersama</span>
+          <h1>
+            <span className="sagara-hero-title-desktop">SAGARA</span>
+            <span className="sagara-hero-title-mobile">Menuju pariwisata Bali yang berkelanjutan</span>
+          </h1>
+          <strong className="sagara-hero-subtitle">Smart Tourism Governance untuk Masa Depan Pariwisata Bali</strong>
+          <p className="sagara-hero-copy-desktop">Mengintegrasikan data geospasial, analisis berbasis AI, dan partisipasi masyarakat untuk mewujudkan pemerataan pariwisata berkelanjutan menuju Bali 2045.</p>
+          <p className="sagara-hero-copy-mobile">Data wilayah untuk keputusan yang lebih seimbang bersama masyarakat Bali.</p>
+          <Link href="/dashboard/spatial" className="sagara-hero-link">
+            <span className="sagara-hero-cta-desktop">Lihat analisis lengkap</span>
+            <span className="sagara-hero-cta-mobile">Jelajahi dashboard</span>
+            <ArrowRight size={17} />
+          </Link>
+        </div>
+        <div className="sagara-hero-caption">
+          <MapPin size={15} />
+          <span>Jatiluwih, Tabanan</span>
+        </div>
+      </section>
 
-      <div className="overview-grid">
-        <ArrivalChart />
-        <RegionBars />
-      </div>
+      <section className="sagara-home-metrics" aria-label="Ringkasan indikator demonstrasi">
+        <article className="sagara-home-metric metric-blue">
+          <span className="sagara-home-metric-icon"><Users size={22} /></span>
+          <div><strong>{destinations.length}</strong><span>Destinasi dipantau</span><small>Titik data demonstrasi</small></div>
+        </article>
+        <article className="sagara-home-metric metric-green">
+          <span className="sagara-home-metric-icon"><MapPin size={22} /></span>
+          <div><strong>{southernIndex}/100</strong><span>Indeks wisata Selatan</span><small>Skor relatif simulasi</small></div>
+        </article>
+        <article className="sagara-home-metric metric-leaf">
+          <span className="sagara-home-metric-icon"><Leaf size={22} /></span>
+          <div><strong>{highPressureCount} titik</strong><span>Tekanan relatif tinggi</span><small>Skor di atas 75/100</small></div>
+        </article>
+        <article className="sagara-home-metric metric-community">
+          <span className="sagara-home-metric-icon"><HandHeart size={22} /></span>
+          <div><strong>{reports.length}</strong><span>Laporan komunitas</span><small>{interventions.length} tindak lanjut demo</small></div>
+        </article>
+      </section>
 
-      <div className="map-priority-grid">
-        <section className="panel map-panel">
-          <div className="panel-heading">
-            <div><h2>Sinyal spasial Bali</h2><p>Tekanan relatif dan titik pengamatan demonstrasi</p></div>
-            <Link href="/dashboard/spatial" className="text-link">Buka peta <ArrowRight size={14} /></Link>
+      <div className="sagara-home-dashboard">
+        <section className="panel sagara-map-panel">
+          <div className="sagara-section-heading">
+            <div><h2><MapPin size={19} /> Peta pariwisata Bali</h2><p>Tekanan relatif dan titik pengamatan</p></div>
+            <Link href="/dashboard/spatial" className="text-link">Lihat peta <ArrowRight size={15} /></Link>
           </div>
           <BaliMap selected={selectedDestination} onSelect={setSelectedDestination} compact />
-          <div className="map-legend"><span><i className="legend-dot red-dot" /> Tekanan tinggi</span><span><i className="legend-dot gold-dot" /> Sedang</span><span><i className="legend-dot green-dot" /> Potensi</span></div>
+          <div className="map-legend">
+            <span><i className="legend-dot green-dot" /> Rendah</span>
+            <span><i className="legend-dot gold-dot" /> Sedang</span>
+            <span><i className="legend-dot orange-dot" /> Tinggi</span>
+            <span><i className="legend-dot red-dot" /> Kritis</span>
+            <span className="map-demo-note">Data simulasi</span>
+          </div>
         </section>
-        <section className="panel priority-panel">
-          <SectionTitle title="Rekomendasi prioritas wilayah" detail="Tinjau sebelum menjadi keputusan kebijakan" />
-          <div className="priority-stack">
+
+        <RegionalIndexChart />
+
+        <section className="panel sagara-recommendation-panel">
+          <div className="sagara-section-heading">
+            <div><h2><Sparkles size={19} /> Rekomendasi prioritas</h2><p>Perlu ditinjau sebelum menjadi keputusan</p></div>
+            <Link href="/dashboard/ai" className="text-link">Lihat semua <ArrowRight size={15} /></Link>
+          </div>
+          <div className="sagara-desktop-priority-list">
             {recommendations.map((recommendation) => {
-              const tone = recommendation.category === "Pengendalian"
-                ? "red"
-                : recommendation.category === "Konservasi"
-                  ? "green"
-                  : "gold";
+              const destination = destinations.find(
+                (item) => `${item.name}, ${item.district}` === recommendation.targetRegion,
+              );
               return (
-                <PriorityCard
-                  key={recommendation.id}
-                  tone={tone}
-                  label={recommendation.category.toUpperCase()}
-                  place={recommendation.targetRegion}
-                  reason={recommendation.reasoning}
-                  action="Tinjau rekomendasi"
-                />
+                <Link href="/dashboard/ai" key={recommendation.id} className="sagara-priority-item">
+                  <div className="sagara-priority-top">
+                    <span className={`sagara-recommendation-tag priority-tag-${recommendation.category.toLowerCase()}`}>
+                      {recommendation.category}
+                    </span>
+                    <ArrowRight size={15} />
+                  </div>
+                  <strong>{recommendation.targetRegion}</strong>
+                  <p>{recommendation.title}</p>
+                  {destination && <small>Potensi {destination.potential} · Tekanan {destination.pressure} · simulasi</small>}
+                </Link>
               );
             })}
           </div>
-          <Link href="/dashboard/ai" className="text-link priority-all-link">Jelajahi seluruh rekomendasi <ArrowRight size={14} /></Link>
+          <article className="sagara-featured-recommendation">
+            <div className="recommendation-landscape" aria-hidden="true">
+              <Leaf size={30} />
+              <span>RUANG TUMBUH BERSAMA</span>
+            </div>
+            <div className="sagara-recommendation-copy">
+              <span className="sagara-recommendation-tag">{featuredRecommendation.category}</span>
+              <h3>{featuredRecommendation.targetRegion}</h3>
+              <p>{featuredRecommendation.reasoning}</p>
+              <div className="sagara-recommendation-facts">
+                {featuredDestination && <span><TrendingUp size={15} /> Potensi: {featuredDestination.potential}%</span>}
+                {featuredDestination && <span><Leaf size={15} /> Tekanan: {featuredDestination.pressure}%</span>}
+              </div>
+            </div>
+            <Link href="/dashboard/ai" className="sagara-recommendation-open" aria-label="Buka rekomendasi prioritas">
+              <ArrowRight size={19} />
+            </Link>
+          </article>
         </section>
       </div>
 
-      <div className="overview-bottom-grid">
-        <section className="panel status-panel">
-          <SectionTitle title="Rangkaian tata kelola" detail="Dari analisis hingga evaluasi" />
-          <div className="governance-steps">
-            <div className="governance-step completed"><span><Check size={14} /></span><div><b>Analisis wilayah</b><small>Indikator demonstrasi tersedia</small></div></div>
-            <div className="governance-step active"><span>2</span><div><b>Tinjauan pemerintah</b><small>{recommendations.length} rekomendasi perlu tinjauan manusia</small></div></div>
-            <div className="governance-step"><span>3</span><div><b>Intervensi lapangan</b><small>{interventions.length} intervensi dalam ruang demo</small></div></div>
-          </div>
-        </section>
-        <section className="panel funding-panel">
-          <div className="funding-icon"><Wallet size={19} /></div>
-          <div className="funding-copy"><span>INFORMASI PWA DEMO</span><strong>Rp 12,4 M</strong><small>nilai simulasi pada skenario ini</small></div>
-          <div className="funding-progress"><div><span style={{ width: "64%" }} /></div><small>64% alokasi simulasi dipetakan ke program</small><Link href="/dashboard/pwa">Telusuri pendanaan <ArrowRight size={13} /></Link></div>
-        </section>
+      <section className="sagara-home-links" aria-label="Jelajahi SAGARA">
+        <Link href="/dashboard/environment" className="sagara-home-link sustainability-link">
+          <span><Leaf size={21} /></span><div><strong>Indikator lingkungan</strong><small>Indeks tekanan rata rata destinasi dalam demo.</small><b>{Math.round(destinations.reduce((total, destination) => total + destination.pressure, 0) / destinations.length)}/100</b></div><ArrowRight size={16} />
+        </Link>
+        <Link href="/dashboard/interventions" className="sagara-home-link trusted-data-link">
+          <span><HandHeart size={21} /></span><div><strong>Program konservasi</strong><small>{interventions.length} intervensi dalam ruang demo.</small><b>Tinjau progres bersama</b></div><ArrowRight size={16} />
+        </Link>
+        <Link href="/dashboard/impact" className="sagara-home-link community-link">
+          <span><Globe2 size={21} /></span><div><strong>Tujuan pembangunan berkelanjutan</strong><small>Fokus kolaborasi program SAGARA.</small><span className="sagara-sdg-list"><i>8</i><i>11</i><i>12</i><i>17</i></span></div><ArrowRight size={16} />
+        </Link>
+      </section>
+
+      <div className="sagara-home-footnote">
+        <CircleHelp size={14} />
+        <span>Angka dan peta adalah data simulasi untuk eksplorasi konsep, bukan statistik resmi.</span>
+        <Link href="/dashboard/settings">Tentang data</Link>
+        <span className="sr-only">{reports.length} laporan komunitas dan {interventions.length} intervensi dalam demo.</span>
+        <span className="sr-only">Indeks rata rata seluruh destinasi: {averageTourismIndex} dari 100.</span>
       </div>
-      <div className="data-footnote"><CircleHelp size={14} /> Seluruh angka dan kategori pada halaman ini adalah data simulasi untuk demonstrasi. Bukan statistik pemerintah atau hasil pengukuran resmi.</div>
-    </>
+    </div>
   );
 }
 
@@ -347,6 +391,17 @@ function SpatialModule() {
   const active = visibleDestinations.find((destination) => destination.name === selected)
     ?? visibleDestinations[0];
   const layers = ["Sebaran wisata", "Kepadatan wisata", "Tekanan lingkungan", "Daya dukung", "Potensi ekowisata", "Prioritas konservasi", "Pendanaan PWA"];
+  const mapLegend = layer === "Potensi ekowisata"
+    ? [{ tone: "low", label: "Potensi tinggi" }, { tone: "medium", label: "Potensi sedang" }, { tone: "high", label: "Potensi rendah" }, { tone: "unavailable", label: "Belum tersedia" }]
+    : layer === "Daya dukung"
+      ? [{ tone: "critical", label: "Daya dukung rendah" }, { tone: "medium", label: "Daya dukung sedang" }, { tone: "low", label: "Daya dukung tinggi" }, { tone: "unavailable", label: "Belum tersedia" }]
+      : layer === "Pendanaan PWA"
+        ? [{ tone: "unavailable", label: "Belum tersedia" }]
+        : layer === "Prioritas konservasi"
+          ? [{ tone: "critical", label: "Prioritas sangat tinggi" }, { tone: "high", label: "Prioritas tinggi" }, { tone: "medium", label: "Perlu telaah" }, { tone: "low", label: "Sinyal rendah" }, { tone: "unavailable", label: "Belum tersedia" }]
+          : layer === "Tekanan lingkungan"
+            ? [{ tone: "critical", label: "Tekanan sangat tinggi" }, { tone: "high", label: "Tekanan tinggi" }, { tone: "medium", label: "Tekanan sedang" }, { tone: "low", label: "Tekanan rendah" }, { tone: "unavailable", label: "Belum tersedia" }]
+            : [{ tone: "critical", label: "Indeks sangat tinggi" }, { tone: "high", label: "Indeks tinggi" }, { tone: "medium", label: "Indeks sedang" }, { tone: "low", label: "Indeks rendah" }, { tone: "unavailable", label: "Belum tersedia" }];
   return (
     <>
       <PageHeading module="spatial" />
@@ -364,7 +419,7 @@ function SpatialModule() {
         <section className="panel full-map-panel">
           <div className="panel-heading"><div><h2>Peta indikatif destinasi Bali</h2><p>Lapisan aktif: {layer} · {region}</p></div><span className="map-demo-chip">DATA SIMULASI</span></div>
           <InteractiveMap selected={active?.name ?? ""} onSelect={setSelected} layer={layer} region={region} category={category} />
-          <div className="map-legend full-map-legend"><span><i className="legend-dot red-dot" /> Sinyal relatif tinggi</span><span><i className="legend-dot gold-dot" /> Perlu telaah</span><span><i className="legend-dot green-dot" /> Sinyal relatif rendah</span><span><i className="legend-dot unavailable-dot" /> Indikator belum tersedia</span><span>Batas indikatif © BIG · indikator simulasi</span></div>
+          <div className="map-legend full-map-legend">{mapLegend.map((item) => <span key={item.tone}><i className={`legend-swatch swatch-${item.tone}`} /> {item.label}</span>)}<span>Batas indikatif © BIG · indikator simulasi</span></div>
         </section>
         <aside className="panel destination-detail">
           {active ? (
@@ -379,7 +434,23 @@ function SpatialModule() {
               <span className="category-chip destination-category">{active.category}</span>
               <div className="detail-score"><div><span>Skor tekanan demo</span><strong>{active.pressure}<small>/100</small></strong></div><div className={`risk-pill ${active.pressure > 75 ? "risk-high" : active.pressure > 50 ? "risk-medium" : "risk-low"}`}>{active.pressure > 75 ? "Tinggi" : active.pressure > 50 ? "Sedang" : "Rendah"}</div></div>
               <div className="detail-meter"><span style={{ width: `${active.pressure}%` }} /></div>
-              <div className="detail-facts"><div><span>Potensi ekowisata</span><b>{active.potential}/100 · demo</b></div><div><span>Kapasitas indikatif</span><b>{active.capacity} · demo</b></div><div><span>Arus kunjungan</span><b>{active.arrivals} · demo</b></div><div><span>Kesiapan infrastruktur</span><b>{active.infrastructureReadiness}/100 · demo</b></div><div><span>Kesiapan komunitas</span><b>{active.communityReadiness}/100 · demo</b></div></div>
+              <div className="destination-profile" aria-label={`Grafik profil indikator simulasi untuk ${active.name}`}>
+                <div className="destination-profile-heading"><strong>Profil indikator</strong><span>Skala 0 hingga 100</span></div>
+                {[
+                  { label: "Indeks pariwisata", value: active.tourismIndex, tone: "profile-forest" },
+                  { label: "Potensi ekowisata", value: active.potential, tone: "profile-gold" },
+                  { label: "Kesiapan infrastruktur", value: active.infrastructureReadiness, tone: "profile-clay" },
+                  { label: "Kesiapan komunitas", value: active.communityReadiness, tone: "profile-sage" },
+                ].map((indicator) => (
+                  <div className="destination-profile-row" key={indicator.label}>
+                    <div className="destination-profile-label"><span>{indicator.label}</span><strong>{indicator.value}</strong></div>
+                    <div className="destination-profile-track" role="meter" aria-label={indicator.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={indicator.value}>
+                      <span className={indicator.tone} style={{ width: `${indicator.value}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="detail-facts"><div><span>Kapasitas indikatif</span><b>{active.capacity} · demo</b></div><div><span>Arus kunjungan</span><b>{active.arrivals} · demo</b></div></div>
               <div className="detail-reason"><strong>Interpretasi</strong><p>Skor adalah komposit demonstrasi, bukan kapasitas ilmiah terukur. Validasi data lapangan diperlukan sebelum intervensi.</p></div>
               <Link href="/dashboard/ai" className="button button-dark button-wide">Lihat rekomendasi <ArrowRight size={15} /></Link>
             </>
@@ -420,13 +491,13 @@ function EquityModule() {
       <PageHeading module="equity" />
       <div className="insight-banner"><div className="insight-banner-icon"><TrendingUp size={19} /></div><div><strong>Analisis kesenjangan pariwisata Bali</strong><p>Dataset demonstrasi memperlihatkan kontras antara konsentrasi kunjungan di selatan dan potensi ekowisata utara. Peluang pengembangan tetap perlu diuji terhadap infrastruktur, daya dukung, dan kesiapan komunitas tiap destinasi.</p></div></div>
       <div className="equity-summary-grid">
-        <MetricCard label="Indeks kunjungan selatan" value={`${southernTourism}`} detail="rata-rata destinasi demo" icon={Target} tone="red" />
-        <MetricCard label="Indeks kunjungan utara" value={`${northernTourism}`} detail="rata-rata destinasi demo" icon={MapPin} tone="green" />
+        <MetricCard label="Indeks kunjungan selatan" value={`${southernTourism}`} detail="rata rata destinasi demo" icon={Target} tone="red" />
+        <MetricCard label="Indeks kunjungan utara" value={`${northernTourism}`} detail="rata rata destinasi demo" icon={MapPin} tone="green" />
         <MetricCard label="Potensi ekowisata utara" value={`${northernPotential}`} detail="indikasi, bukan kesiapan final" icon={Leaf} tone="gold" />
       </div>
       <section className="panel compare-panel">
-        <SectionTitle title="Perbandingan wilayah" detail="Skala relatif 0–100 pada dataset demonstrasi" action={<div className="compare-legend"><span><i className="legend-dot green-dot" /> Bali Selatan</span><span><i className="legend-dot gold-dot" /> Bali Utara</span></div>} />
-        <div className="compare-chart">{comparisons.map((row) => <div className="compare-row" key={row.metric}><div className="compare-label">{row.metric}<small>{row.unit}</small></div><div className="compare-bars"><div className="compare-barline"><span className="south-bar" style={{ width: `${row.south}%` }} /><b>{row.south}</b></div><div className="compare-barline"><span className="north-bar" style={{ width: `${row.north}%` }} /><b>{row.north}</b></div></div></div>)}</div>
+        <SectionTitle title="Perbandingan wilayah" detail="Skala relatif 0 hingga 100 pada dataset demonstrasi" action={<div className="compare-legend"><span><i className="legend-dot green-dot" /> Bali Selatan</span><span><i className="legend-dot gold-dot" /> Bali Utara</span></div>} />
+        <div className="compare-chart">{comparisons.map((row) => <div className="compare-row" key={row.metric}><div className="compare-label">{row.metric}<small>{row.unit}</small></div><div className="compare-bars"><div className="compare-barline"><div className="compare-track" role="meter" aria-label={`${row.metric} Bali Selatan`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={row.south}><span className="south-bar" style={{ width: `${row.south}%` }} /></div><b>{row.south}</b></div><div className="compare-barline"><div className="compare-track" role="meter" aria-label={`${row.metric} Bali Utara`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={row.north}><span className="north-bar" style={{ width: `${row.north}%` }} /></div><b>{row.north}</b></div></div></div>)}</div>
         <div className="compare-scale"><span>0</span><span>50</span><span>100</span></div>
       </section>
       <div className="two-column-grid">
@@ -557,8 +628,8 @@ function EnvironmentModule() {
     <>
       <PageHeading module="environment" />
       <div className="metric-grid">
-        <MetricCard label="Sinyal kritis" value={`${criticalCount} lokasi`} detail="skor demo 76–100" icon={ShieldAlert} tone="red" />
-        <MetricCard label="Perlu pemantauan" value={`${highCount} lokasi`} detail="skor demo 51–75" icon={Activity} tone="gold" />
+        <MetricCard label="Sinyal kritis" value={`${criticalCount} lokasi`} detail="skor demo 76 hingga 100" icon={ShieldAlert} tone="red" />
+        <MetricCard label="Perlu pemantauan" value={`${highCount} lokasi`} detail="skor demo 51 hingga 75" icon={Activity} tone="gold" />
         <MetricCard label="Indikator terhubung" value="4 jenis" detail="sampah, air, lahan, kepadatan" icon={Leaf} tone="green" />
         <MetricCard label="Kapasitas terukur" value="Belum ada" detail="perlu kajian ilmiah per lokasi" icon={CircleHelp} tone="blue" />
       </div>
@@ -571,8 +642,8 @@ function EnvironmentModule() {
           </div>
         </section>
         <section className="panel methodology-panel">
-          <div className="methodology-icon"><Leaf size={19} /></div><h2>Cara membaca skor</h2><p>Skor 0–100 di sini adalah komposit demonstrasi dari indikator kepadatan, sampah, air, dan tekanan lahan. Nilai ini bukan hasil pengukuran lingkungan aktual dan tidak sama dengan batas daya dukung ilmiah.</p>
-          <div className="risk-scale"><div><span className="scale-low" />0–25<small>Rendah</small></div><div><span className="scale-mid" />26–50<small>Sedang</small></div><div><span className="scale-high" />51–75<small>Tinggi</small></div><div><span className="scale-critical" />76–100<small>Kritis</small></div></div>
+          <div className="methodology-icon"><Leaf size={19} /></div><h2>Cara membaca skor</h2><p>Skor 0 hingga 100 di sini adalah komposit demonstrasi dari indikator kepadatan, sampah, air, dan tekanan lahan. Nilai ini bukan hasil pengukuran lingkungan aktual dan tidak sama dengan batas daya dukung ilmiah.</p>
+          <div className="risk-scale"><div><span className="scale-low" />0 hingga 25<small>Rendah</small></div><div><span className="scale-mid" />26 hingga 50<small>Sedang</small></div><div><span className="scale-high" />51 hingga 75<small>Tinggi</small></div><div><span className="scale-critical" />76 hingga 100<small>Kritis</small></div></div>
           <div className="data-caveat"><ShieldAlert size={15} /><span>Perlu data sumber, metode tervalidasi, dan verifikasi lapangan sebelum dipakai sebagai dasar intervensi.</span></div>
         </section>
       </div>
@@ -595,8 +666,8 @@ function PwaModule() {
       <div className="metric-grid">
         <MetricCard label="Pencatatan PWA demo" value="Rp 12,4 M" detail="nilai simulasi, bukan penerimaan resmi" icon={Wallet} tone="green" />
         <MetricCard label="Program konservasi" value="4 program" detail="alokasi demonstrasi" icon={Leaf} tone="gold" />
-        <MetricCard label="Progres rata-rata" value="55%" detail="rata-rata catatan simulasi" icon={TrendingUp} tone="blue" />
-        <MetricCard label="Kepatuhan pembayaran" value="—" detail="tidak tersedia pada data demo" icon={ShieldAlert} tone="red" />
+        <MetricCard label="Progres rata rata" value="55%" detail="rata rata catatan simulasi" icon={TrendingUp} tone="blue" />
+        <MetricCard label="Kepatuhan pembayaran" value="Tidak tersedia" detail="tidak tersedia pada data demo" icon={ShieldAlert} tone="red" />
       </div>
       <section className="panel funding-table-panel">
         <SectionTitle title="Pendanaan & pelaksanaan konservasi" detail="Alur: kebutuhan wilayah → program → pemantauan dampak" action={<button className="button button-outline button-small" onClick={exportCsv}><Download size={14} /> Unduh CSV</button>} />

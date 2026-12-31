@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
+  BarChart3,
   Bell,
   ChevronDown,
   ChevronRight,
@@ -11,13 +12,17 @@ import {
   Compass,
   Leaf,
   LogOut,
+  Map,
   Menu,
   Search,
+  Settings2,
   ShieldCheck,
+  Users,
   X,
 } from "lucide-react";
-import { moduleInfo, navigationGroups, simulatedLabel } from "@/lib/sagara-data";
+import { moduleInfo, simulatedLabel, type ModuleKey } from "@/lib/sagara-data";
 import { DemoDataProvider } from "@/components/demo-data-provider";
+import { SagaraLogo } from "@/components/sagara-logo";
 
 const demoRoleDetails = {
   pemerintah: { name: "Dewi Putri", initials: "DP", label: "PEMERINTAH" },
@@ -26,6 +31,28 @@ const demoRoleDetails = {
 } as const;
 
 type DemoRole = keyof typeof demoRoleDetails;
+
+const primaryNavigation: { key: ModuleKey; label: string; icon: typeof Compass }[] = [
+  { key: "overview", label: "Beranda", icon: Compass },
+  { key: "spatial", label: "Peta", icon: Map },
+  { key: "equity", label: "Analitik", icon: BarChart3 },
+  { key: "community", label: "Komunitas", icon: Users },
+  { key: "settings", label: "Pengaturan", icon: Settings2 },
+];
+
+const desktopNavigation: { key: ModuleKey; label: string }[] = [
+  { key: "overview", label: "Beranda" },
+  { key: "spatial", label: "Peta Spasial" },
+  { key: "equity", label: "Analisis Wilayah" },
+  { key: "ai", label: "AI Decision" },
+  { key: "environment", label: "Lingkungan" },
+  { key: "pwa", label: "PWA & Konservasi" },
+  { key: "community", label: "Komunitas" },
+  { key: "interventions", label: "Intervensi" },
+  { key: "impact", label: "Dampak & SDGs" },
+  { key: "reports", label: "Laporan" },
+  { key: "settings", label: "Pengaturan" },
+];
 
 function subscribeToRoleChanges(onChange: () => void) {
   window.addEventListener("popstate", onChange);
@@ -87,13 +114,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       )}
       <aside className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`}>
         <div className="brand-lockup">
-          <div className="brand-mark">
-            <Compass size={21} strokeWidth={1.8} />
-          </div>
-          <div>
-            <div className="brand-name">SAGARA</div>
-            <div className="brand-caption">INTELIJEN PARIWISATA</div>
-          </div>
+          <Link className="dashboard-brand-link" href="/dashboard" aria-label="Beranda SAGARA">
+            <SagaraLogo className="sagara-logo-sidebar" />
+          </Link>
           <button
             className="icon-button sidebar-close"
             aria-label="Tutup navigasi"
@@ -113,28 +136,25 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <nav className="side-nav" aria-label="Navigasi utama">
-          {navigationGroups.map((group) => (
-            <div className="nav-group" key={group.label}>
-              <p className="nav-group-label">{group.label}</p>
-              {group.items.map((key) => {
-                const item = moduleInfo[key];
-                const Icon = item.icon;
-                const active = pathname === item.href;
-                return (
-                  <Link
-                    className={`nav-link ${active ? "nav-link-active" : ""}`}
-                    href={item.href}
-                    key={key}
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    <Icon size={17} strokeWidth={active ? 2 : 1.8} />
-                    <span>{item.title}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
+          <div className="nav-group">
+            {desktopNavigation.map(({ key, label }) => {
+              const item = moduleInfo[key];
+              const Icon = item.icon;
+              const active = pathname === item.href;
+              return (
+                <Link
+                  className={`nav-link ${active ? "nav-link-active" : ""}`}
+                  href={item.href}
+                  key={key}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <Icon size={19} strokeWidth={active ? 2.2 : 1.8} />
+                  <span>{label}</span>
+                </Link>
+              );
+            })}
+          </div>
         </nav>
 
         <div className="sidebar-bottom">
@@ -174,7 +194,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <main className="main-column" id="main-content" tabIndex={-1}>
+      <main className={`main-column${pathname === "/dashboard" ? " is-overview" : ""}`} id="main-content" tabIndex={-1}>
         <header className="topbar">
           <button
             className="icon-button mobile-menu-trigger"
@@ -183,6 +203,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           >
             <Menu size={20} />
           </button>
+          <Link className="mobile-brand" href="/dashboard" aria-label="SAGARA, beranda">
+            <SagaraLogo className="sagara-logo-mobile" />
+          </Link>
           <div className="breadcrumbs">
             <span className="crumb-home">SAGARA</span>
             <ChevronRight size={14} />
@@ -221,6 +244,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 </div>
               )}
             </div>
+            <span className="topbar-demo-mode"><span className="demo-pulse" />Mode Demonstrasi</span>
             <div className="popover-wrap">
               <button
                 className={`icon-button notification-button ${notificationsOpen ? "is-selected" : ""}`}
@@ -264,6 +288,22 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </div>
         <DemoDataProvider><div className="page-content">{children}</div></DemoDataProvider>
       </main>
+      <nav className="mobile-bottom-nav" aria-label="Navigasi utama">
+        {primaryNavigation.map(({ key, label, icon: Icon }) => {
+          const active = pathname === moduleInfo[key].href;
+          return (
+            <Link
+              href={moduleInfo[key].href}
+              key={key}
+              className={`mobile-bottom-link${active ? " is-active" : ""}`}
+              aria-current={active ? "page" : undefined}
+            >
+              <Icon size={22} strokeWidth={active ? 2.3 : 1.9} />
+              <span>{label}</span>
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }

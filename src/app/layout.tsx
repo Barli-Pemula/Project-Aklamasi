@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Inter, Playfair_Display } from "next/font/google";
-import "maplibre-gl/dist/maplibre-gl.css";
+import { Lora, Nunito_Sans } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const nunitoSans = Nunito_Sans({
+  variable: "--font-nunito",
   subsets: ["latin"],
 });
 
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
+const lora = Lora({
+  variable: "--font-lora",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "SAGARA — Intelijen Pariwisata Berkelanjutan",
+    default: "SAGARA Intelijen Pariwisata Berkelanjutan",
     template: "%s | SAGARA",
   },
   description:
@@ -25,7 +24,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" className={`${inter.variable} ${playfair.variable} h-full antialiased`}>
+    <html lang="id" className={`${nunitoSans.variable} ${lora.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

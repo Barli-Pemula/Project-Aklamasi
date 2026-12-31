@@ -70,7 +70,7 @@ export function buildRecommendations(): GovernanceRecommendation[] {
       category: "Konservasi",
       targetRegion: `${conservation.name}, ${conservation.district}`,
       title: "Kajian konservasi destinasi dan keterlibatan warga",
-      identifiedProblem: "Tekanan dan potensi destinasi sama-sama memerlukan telaah agar perlindungan dan aktivitas wisata seimbang.",
+      identifiedProblem: "Tekanan dan potensi destinasi sama sama memerlukan telaah agar perlindungan dan aktivitas wisata seimbang.",
       supportingIndicators: [
         `Tekanan relatif ${conservation.pressure}/100 (simulasi)`,
         `Potensi ekowisata ${conservation.potential}/100 (simulasi)`,

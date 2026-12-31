@@ -318,7 +318,7 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
   const addDraftIntervention = useCallback(() => {
     const intervention: DemoIntervention = {
       id: `draft-${Date.now()}`,
-      title: "Intervensi baru — draf",
+      title: "Intervensi baru draf",
       place: "Lokasi belum ditentukan",
       category: "Konservasi",
       lead: "Belum ditugaskan",

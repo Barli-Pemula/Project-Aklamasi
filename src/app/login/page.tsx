@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Image from "next/image";
+import { SagaraLogo } from "@/components/sagara-logo";
 import {
   ArrowLeft,
   ArrowRight,
@@ -73,9 +74,8 @@ export default function LoginPage() {
           className="login-photo"
         />
         <div className="login-photo-shade" />
-        <Link href="/" className="brand-lockup public-brand">
-          <div className="brand-mark"><Compass size={21} /></div>
-          <div><div className="brand-name">SAGARA</div><div className="brand-caption">INTELIJEN PARIWISATA</div></div>
+        <Link href="/" className="brand-lockup public-brand" aria-label="Beranda SAGARA">
+          <SagaraLogo className="sagara-logo-login" />
         </Link>
         <div className="login-side-copy">
           <div className="eyebrow"><span className="eyebrow-line" /> SALAM HANGAT DARI BALI</div>
@@ -119,7 +119,7 @@ export default function LoginPage() {
             <div className="password-field"><input id="password" type={showPassword ? "text" : "password"} autoComplete="off" className="form-input" value={password} onChange={(event) => setPassword(event.target.value)} required /><button type="button" className="password-toggle" aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"} onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div>
             <button type="submit" className="button button-dark button-wide">Lanjutkan sebagai {roles.find((role) => role.id === selectedRole)?.title} <ArrowRight size={15} /></button>
           </form>
-          <div className="login-warning"><ShieldCheck size={15} /><span>Mode demo: kredensial tidak dikirim atau disimpan. Pilihan peran hanya untuk pratinjau—otorisasi belum aktif.</span></div>
+          <div className="login-warning"><ShieldCheck size={15} /><span>Mode demo: kredensial tidak dikirim atau disimpan. Pilihan peran hanya untuk pratinjau, otorisasi belum aktif.</span></div>
         </div>
         <div className="login-legal">SAGARA · Sistem Analitik Geospasial untuk Arah Pariwisata Berkelanjutan</div>
       </section>

@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, Compass, MapPinned, Sparkles } from "lucide-react";
+import { ArrowRight, MapPinned } from "lucide-react";
+import { SagaraLogo } from "@/components/sagara-logo";
 import welcomePhoto from "../../public/jatiluwih-welcome.jpg";
 
 export default function Home() {
@@ -30,14 +31,12 @@ export default function Home() {
     <main className={`welcome-screen${isLeaving ? " is-leaving" : ""}`}>
       <section className="welcome-copy">
         <Link className="welcome-brand" href="/" aria-label="SAGARA">
-          <span className="welcome-brand-mark"><Compass size={23} strokeWidth={1.7} /></span>
-          <span><strong>SAGARA</strong><small>PARIWISATA · BALI</small></span>
+          <SagaraLogo className="sagara-logo-welcome" preload />
         </Link>
 
         <div className="welcome-message">
-          <span className="welcome-kicker"><Sparkles size={14} /> SALAM HANGAT DARI BALI</span>
           <h1>Welcome to <em>SAGARA.</em></h1>
-          <p>Ruang untuk membaca Bali dengan lebih utuh—dan merawat masa depan pariwisatanya bersama.</p>
+          <p>Ruang untuk membaca Bali dengan lebih utuh dan merawat masa depan pariwisatanya bersama.</p>
           <button className="welcome-enter" onClick={openLogin}>
             Masuk ke SAGARA <ArrowRight size={17} />
           </button>
@@ -68,7 +67,7 @@ export default function Home() {
         </a>
         <span aria-hidden="true">·</span>
         <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noreferrer">
-          CC BY-SA 4.0
+          Lisensi Creative Commons Atribusi Berbagi Serupa 4.0
         </a>
       </div>
     </main>
