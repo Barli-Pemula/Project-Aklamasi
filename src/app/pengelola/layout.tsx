@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, Users, CalendarDays, TicketCheck } from "lucide-react";
+import { Activity, CalendarDays, LogOut, TicketCheck, Users } from "lucide-react";
 import { SagaraLogo } from "@/components/sagara-logo";
 
 export default function PengelolaLayout({ children }: { children: React.ReactNode }) {
@@ -12,7 +12,7 @@ export default function PengelolaLayout({ children }: { children: React.ReactNod
           <Link href="/pengelola/validate">Validasi tiket</Link>
         </nav>
         <form action="/api/auth/logout" method="post">
-          <button className="button button-outline" type="submit">Keluar</button>
+          <button className="button button-outline" type="submit"><LogOut size={15} /> Keluar</button>
         </form>
       </header>
       <main className="visitor-main">{children}</main>

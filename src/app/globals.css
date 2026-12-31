@@ -1169,6 +1169,7 @@ button, a { touch-action: manipulation; }
   .visitor-header { position: sticky; }
   .visitor-main { padding-bottom: 104px; }
   .visitor-header { justify-content: space-between; flex-wrap: nowrap; gap: 12px; }
+  .visitor-header form .button { min-height: 44px; }
   .visitor-header nav { display: none; }
   .visitor-main { padding: 24px 16px calc(104px + env(safe-area-inset-bottom)); }
   .visitor-hero { align-items: flex-start; flex-direction: column; padding: 24px; }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Compass, MapPin, TicketCheck, ReceiptText, UserRound } from "lucide-react";
+import { Compass, LogOut, MapPin, ReceiptText, TicketCheck, UserRound } from "lucide-react";
 import { SagaraLogo } from "@/components/sagara-logo";
 
 export default function VisitorLayout({ children }: { children: React.ReactNode }) {
@@ -13,7 +13,7 @@ export default function VisitorLayout({ children }: { children: React.ReactNode 
           <Link href="/visitor/transactions">Transaksi</Link>
         </nav>
         <form action="/api/auth/logout" method="post">
-          <button className="button button-outline" type="submit">Keluar</button>
+          <button className="button button-outline" type="submit"><LogOut size={15} /> Keluar</button>
         </form>
       </header>
       <main className="visitor-main">{children}</main>
