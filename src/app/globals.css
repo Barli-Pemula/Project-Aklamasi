@@ -1065,6 +1065,9 @@ button, a { touch-action: manipulation; }
 
 @media (max-width: 680px) {
   .sagara-logo-mobile { width: 116px; height: 35px; }
+  .mobile-brand .sagara-logo-mobile img {
+    filter: brightness(0) saturate(100%) invert(27%) sepia(19%) saturate(1150%) hue-rotate(105deg) brightness(91%) contrast(91%);
+  }
   .sagara-logo-login { width: 165px; height: 50px; }
   .sagara-home-metric { min-height: 132px; }
   .sagara-trend-panel { padding: 16px 14px 14px; }
