@@ -9,7 +9,7 @@ export function SagaraLogo({ className, preload = false }: SagaraLogoProps) {
   return (
     <span className={`sagara-logo-image ${className}`}>
       <Image
-        src="/file_00000000e5009211b905867c6cf0e98c.png"
+        src="/file_0000000040bc92118af14db733d56cd3.png"
         alt=""
         fill
         sizes="(max-width: 680px) 125px, 210px"

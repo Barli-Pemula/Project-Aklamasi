@@ -164,59 +164,73 @@ function BaliMap({
 function RegionalIndexChart() {
   const regions = ["Utara", "Tengah", "Timur", "Selatan"].map((name) => ({
     name,
-    value: regionalAverage(name, "tourismIndex"),
+    tourismIndex: regionalAverage(name, "tourismIndex"),
+    pressure: regionalAverage(name, "pressure"),
   }));
-  const chartPoints = regions.map(({ name, value }, index) => ({
+  const chartPoints = regions.map(({ name, tourismIndex, pressure }, index) => ({
     name,
-    value,
-    x: 55 + index * 92,
-    y: 143 - (value / 100) * 112,
+    tourismIndex,
+    pressure,
+    x: 60 + index * 86,
+    tourismY: 144 - (tourismIndex / 100) * 112,
+    pressureY: 144 - (pressure / 100) * 112,
   }));
-  const linePath = chartPoints
-    .map(({ x, y }, index) => `${index === 0 ? "M" : "L"} ${x} ${y}`)
-    .join(" ");
-  const firstPoint = chartPoints[0];
-  const lastPoint = chartPoints[chartPoints.length - 1];
-  const areaPath = `${linePath} L ${lastPoint.x} 143 L ${firstPoint.x} 143 Z`;
+  const linePath = (series: "tourismIndex" | "pressure") =>
+    chartPoints
+      .map(({ x, tourismY, pressureY }, index) => {
+        const y = series === "tourismIndex" ? tourismY : pressureY;
+        return `${index === 0 ? "M" : "L"} ${x} ${y}`;
+      })
+      .join(" ");
 
   return (
     <section className="panel sagara-trend-panel">
       <div className="sagara-section-heading">
-        <div><h2><BarChart3 size={18} /> Indeks pariwisata per wilayah</h2><p>Rata-rata indeks simulasi · skala 0–100</p></div>
+        <div><h2><BarChart3 size={18} /> Indeks wisata vs tekanan</h2><p>Perbandingan rata-rata simulasi · skala 0–100</p></div>
       </div>
       <svg
         className="sagara-regional-chart"
-        viewBox="0 0 360 190"
+        viewBox="0 0 360 194"
         role="img"
-        aria-label={`Perbandingan indeks pariwisata simulasi per wilayah: ${regions.map(({ name, value }) => `${name} ${value}`).join(", ")} dari 100. Perbandingan ini bukan tren waktu.`}
+        aria-label={`Perbandingan skor simulasi 0 hingga 100, bukan tren waktu. Indeks pariwisata: ${regions.map(({ name, tourismIndex }) => `${name} ${tourismIndex}`).join(", ")}. Tekanan wisata: ${regions.map(({ name, pressure }) => `${name} ${pressure}`).join(", ")}.`}
       >
-        <defs>
-          <linearGradient id="regional-chart-gradient" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#467653" stopOpacity=".16" />
-            <stop offset="100%" stopColor="#467653" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {[100, 50, 0].map((tick) => {
-          const y = 31 + ((100 - tick) / 100) * 112;
+        {[100, 75, 50, 25, 0].map((tick) => {
+          const y = 32 + ((100 - tick) / 100) * 112;
           return (
             <g key={tick}>
-              <line className="regional-chart-grid" x1="46" x2="340" y1={y} y2={y} />
-              <text className="regional-chart-scale" x="37" y={y + 4}>{tick}</text>
+              <line className="regional-chart-grid" x1="48" x2="340" y1={y} y2={y} />
+              <text className="regional-chart-scale" x="39" y={y + 4}>{tick}</text>
             </g>
           );
         })}
-        <path className="regional-chart-area" d={areaPath} />
-        <path className="regional-chart-line" d={linePath} />
-        {chartPoints.map(({ name, value, x, y }) => (
+        {chartPoints.map(({ name, x }) => (
+          <line key={`${name}-guide`} className="regional-chart-x-guide" x1={x} x2={x} y1="32" y2="144" />
+        ))}
+        <path className="regional-chart-index-line" d={linePath("tourismIndex")} />
+        <path className="regional-chart-pressure-line" d={linePath("pressure")} />
+        {chartPoints.map(({ name, tourismIndex, pressure, x, tourismY, pressureY }) => (
           <g key={name}>
-            <title>{name}: {value} dari 100</title>
-            <circle className="regional-chart-point" cx={x} cy={y} r="4.5" />
-            <text className="regional-chart-value" x={x} y={y - 11}>{value}</text>
+            <title>{name}: indeks wisata {tourismIndex}, tekanan {pressure} dari 100</title>
+            <circle className="regional-chart-index-point" cx={x} cy={tourismY} r="4.5" />
+            <rect
+              className="regional-chart-pressure-point"
+              x={x - 3.5}
+              y={pressureY - 3.5}
+              width="7"
+              height="7"
+              transform={`rotate(45 ${x} ${pressureY})`}
+            />
+            <text className="regional-chart-index-value" x={x} y={tourismY - 9}>{tourismIndex}</text>
+            <text className="regional-chart-pressure-value" x={x} y={pressureY + 16}>{pressure}</text>
             <text className="regional-chart-region" x={x} y="166">{name}</text>
           </g>
         ))}
       </svg>
-      <div className="sagara-chart-caption"><span><i /> Indeks relatif 0 hingga 100</span><small>Perbandingan wilayah, bukan tren waktu</small></div>
+      <div className="sagara-chart-legend" aria-label="Legenda grafik">
+        <span><i className="legend-index" /> Indeks pariwisata</span>
+        <span><i className="legend-pressure" /> Tekanan wisata</span>
+      </div>
+      <div className="sagara-chart-caption"><span>Skor rata-rata simulasi · 0–100</span><small>Per wilayah, bukan tren waktu</small></div>
     </section>
   );
 }

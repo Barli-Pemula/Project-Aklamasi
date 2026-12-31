@@ -697,15 +697,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .sagara-trend-panel { display: flex; flex-direction: column; }
   .sagara-trend-panel .sagara-section-heading { margin-bottom: 0; }
   .sagara-regional-chart { width: 100%; flex: 1; min-height: 160px; margin-top: 10px; overflow: visible; }
-  .sagara-regional-chart line { stroke: #e9e9e3; stroke-width: 1; }
-  .sagara-regional-chart polyline { fill: none; stroke: #397e62; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-  .sagara-regional-chart circle { fill: #397e62; stroke: white; stroke-width: 2; }
-  .sagara-regional-chart text { fill: #849087; font-family: var(--font-nunito), Arial, sans-serif; font-size: 9px; text-anchor: middle; }
-  .sagara-regional-chart .chart-value { fill: #33443a; font-size: 9px; font-weight: 700; }
-  .sagara-regional-chart .chart-region { fill: #6f7b72; font-size: 8px; }
   .sagara-chart-caption { display: flex; justify-content: space-between; gap: 5px; margin-top: 4px; color: #718077; font-size: 8px; }
-  .sagara-chart-caption span { display: inline-flex; align-items: center; gap: 5px; }
-  .sagara-chart-caption i { width: 7px; height: 7px; border-radius: 50%; background: #397e62; }
   .sagara-chart-caption small { color: #92998f; font-size: 7px; }
   .sagara-featured-recommendation { display: none; }
   .sagara-desktop-priority-list { display: grid; gap: 6px; }
@@ -959,11 +951,25 @@ button, a { touch-action: manipulation; }
   .icon-button { min-width: 42px; min-height: 42px; }
 }
 
-.sagara-regional-chart .regional-chart-area { fill: url("#regional-chart-gradient"); }
-.sagara-regional-chart .regional-chart-line { fill: none; stroke: #467653; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.sagara-regional-chart .regional-chart-point { fill: #467653; stroke: #fffdf7; stroke-width: 2.5; }
 .sagara-regional-chart .regional-chart-grid { stroke: #e7e2d8; stroke-width: 1; }
+.sagara-regional-chart .regional-chart-x-guide { stroke: #eeece5; stroke-dasharray: 2 4; stroke-width: 1; }
+.sagara-regional-chart .regional-chart-index-line,
+.sagara-regional-chart .regional-chart-pressure-line { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
+.sagara-regional-chart .regional-chart-index-line { stroke: #34785c; }
+.sagara-regional-chart .regional-chart-pressure-line { stroke: #d1922d; stroke-dasharray: 6 5; }
+.sagara-regional-chart .regional-chart-index-point { fill: #34785c; stroke: #fffdf7; stroke-width: 2.5; }
+.sagara-regional-chart .regional-chart-pressure-point { fill: #fffdf7; stroke: #c17c19; stroke-width: 2; }
 .sagara-regional-chart text { font-family: var(--font-nunito), Arial, sans-serif; }
+.sagara-regional-chart .regional-chart-scale { fill: #747d74; font-size: 9px; text-anchor: end; }
+.sagara-regional-chart .regional-chart-index-value { fill: #255d47; font-size: 9px; font-weight: 750; text-anchor: middle; }
+.sagara-regional-chart .regional-chart-pressure-value { fill: #98651b; font-size: 9px; font-weight: 750; text-anchor: middle; }
+.sagara-regional-chart .regional-chart-region { fill: #536158; font-size: 10px; font-weight: 600; text-anchor: middle; }
+.sagara-chart-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; color: #4d5d52; font-size: 9px; }
+.sagara-chart-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.sagara-chart-legend i { position: relative; display: inline-block; width: 16px; border-top: 2px solid #34785c; }
+.sagara-chart-legend i::after { position: absolute; top: -4px; left: 5px; width: 6px; height: 6px; border-radius: 50%; background: #34785c; content: ""; }
+.sagara-chart-legend .legend-pressure { border-top: 2px dashed #d1922d; }
+.sagara-chart-legend .legend-pressure::after { border-radius: 0; background: #c17c19; transform: rotate(45deg); }
 
 .compare-chart { gap: 18px; }
 .compare-row { gap: 20px; }
