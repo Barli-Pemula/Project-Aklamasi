@@ -127,6 +127,29 @@ Foto pada mockup: [Jatiluwih — Imacim / Wikimedia Commons](https://commons.wik
 [Kuta — Jakub Hałun / Wikimedia Commons, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Kuta_Beach,_Bali,_20220825_1706_0864.jpg).
 Foto dipotong untuk komposisi mockup.
 
+Mockup alur publik, login, dan dashboard juga tersedia per halaman. Seluruhnya
+memakai bingkai laptop/ponsel, palet hijau-sage, dan penanda data demonstrasi
+yang sama. Gambar ini adalah konsep visual, bukan screenshot live.
+
+| Halaman | Desktop | Ponsel |
+| --- | --- | --- |
+| 00 — Beranda publik | [PNG](public/mock_up/dekstop/00-beranda-publik.png) | [PNG](public/mock_up/Handphone/00-beranda-publik.png) |
+| 01 — Login | [PNG](public/mock_up/dekstop/01-login.png) | [PNG](public/mock_up/Handphone/01-login.png) |
+| 02 — Ikhtisar eksekutif | [PNG](public/mock_up/dekstop/02-ikhtisar-eksekutif.png) | [PNG](public/mock_up/Handphone/02-ikhtisar-eksekutif.png) |
+| 03 — Intelijen spasial | [PNG](public/mock_up/dekstop/03-intelijen-spasial.png) | [PNG](public/mock_up/Handphone/03-intelijen-spasial.png) |
+| 04 — Pemerataan wilayah | [PNG](public/mock_up/dekstop/04-pemerataan-wilayah.png) | [PNG](public/mock_up/Handphone/04-pemerataan-wilayah.png) |
+| 05 — Intelijen keputusan | [PNG](public/mock_up/dekstop/05-intelijen-keputusan.png) | [PNG](public/mock_up/Handphone/05-intelijen-keputusan.png) |
+| 06 — Daya dukung lingkungan | [PNG](public/mock_up/dekstop/06-daya-dukung-lingkungan.png) | [PNG](public/mock_up/Handphone/06-daya-dukung-lingkungan.png) |
+| 07 — PWA & konservasi | [PNG](public/mock_up/dekstop/07-pwa-konservasi.png) | [PNG](public/mock_up/Handphone/07-pwa-konservasi.png) |
+| 08 — Komunitas & STT | [PNG](public/mock_up/dekstop/08-komunitas-stt.png) | [PNG](public/mock_up/Handphone/08-komunitas-stt.png) |
+| 09 — Intervensi | [PNG](public/mock_up/dekstop/09-intervensi.png) | [PNG](public/mock_up/Handphone/09-intervensi.png) |
+| 10 — Dampak & SDGs | [PNG](public/mock_up/dekstop/10-dampak-sdgs.png) | [PNG](public/mock_up/Handphone/10-dampak-sdgs.png) |
+| 11 — Pusat laporan | [PNG](public/mock_up/dekstop/11-pusat-laporan.png) | [PNG](public/mock_up/Handphone/11-pusat-laporan.png) |
+| 12 — Pengaturan | [PNG](public/mock_up/dekstop/12-pengaturan.png) | [PNG](public/mock_up/Handphone/12-pengaturan.png) |
+
+Pratinjau dashboard umum: [desktop](public/mock_up/dekstop/mockup.png) ·
+[ponsel](public/mock_up/Handphone/mockup.png).
+
 ### 1. Masuk dan memilih role
 
 1. Buka `/` lalu pilih **Masuk**, atau buka `/login` secara langsung.
