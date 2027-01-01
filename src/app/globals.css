@@ -2331,7 +2331,7 @@ button, a { touch-action: manipulation; }
 .visitor-agenda-meta span { display: inline-flex; align-items: center; gap: 5px; }
 .visitor-agenda-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid #e8ede8; }
 .visitor-agenda-footer strong { color: #31583e; font-size: 13px; }
-.visitor-agenda-footer a, .visitor-promo-destination a { display: inline-flex; min-height: 40px; align-items: center; gap: 6px; color: #315f42; font-size: 12px; font-weight: 800; }
+.visitor-agenda-footer a, .visitor-promo-destination > div > a { display: inline-flex; min-height: 40px; align-items: center; gap: 6px; color: #315f42; font-size: 12px; font-weight: 800; }
 .visitor-events-section { margin-top: 34px; scroll-margin-top: 92px; }
 .visitor-events-section > h2 { margin: 6px 0 5px; color: #293e32; font-size: 23px; }
 .visitor-events-section > p { margin: 0 0 16px; color: #728076; font-size: 13px; }

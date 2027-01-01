@@ -147,6 +147,32 @@ bukan tangkapan situs produksi dan angka atau data dapat berbeda.
 Pratinjau dashboard umum: [desktop](public/mock_up/dekstop/mockup.png) ·
 [ponsel](public/mock_up/Handphone/mockup.png).
 
+### Mockup Pengelola dan Pengunjung
+
+Setiap PNG mockup menggabungkan tangkapan viewport desktop dan ponsel dari
+halaman lokal yang sama. Tautan layar penuh membuka screenshot panjang agar
+bagian dan fitur di bawah lipatan juga terlihat.
+
+| Role dan halaman | Mockup desktop + ponsel | Screenshot layar penuh |
+| --- | --- | --- |
+| Pengelola · Ringkasan | [PNG](public/mock_up/pengelola/00-ringkasan-mockup.png) | [Desktop](public/mock_up/pengelola/00-ringkasan-desktop-full.png) · [Ponsel](public/mock_up/pengelola/00-ringkasan-mobile-full.png) |
+| Pengelola · Validasi tiket | [PNG](public/mock_up/pengelola/01-validasi-tiket-mockup.png) | [Desktop](public/mock_up/pengelola/01-validasi-tiket-desktop-full.png) · [Ponsel](public/mock_up/pengelola/01-validasi-tiket-mobile-full.png) |
+| Pengunjung · Beranda | [PNG](public/mock_up/pengunjung/00-beranda-mockup.png) | [Desktop](public/mock_up/pengunjung/00-beranda-desktop-full.png) · [Ponsel](public/mock_up/pengunjung/00-beranda-mobile-full.png) |
+| Pengunjung · Eksplorasi destinasi | [PNG](public/mock_up/pengunjung/01-eksplorasi-mockup.png) | [Desktop](public/mock_up/pengunjung/01-eksplorasi-desktop-full.png) · [Ponsel](public/mock_up/pengunjung/01-eksplorasi-mobile-full.png) |
+| Pengunjung · Detail destinasi (Bedugul) | [PNG](public/mock_up/pengunjung/02-detail-destinasi-mockup.png) | [Desktop](public/mock_up/pengunjung/02-detail-destinasi-desktop-full.png) · [Ponsel](public/mock_up/pengunjung/02-detail-destinasi-mobile-full.png) |
+| Pengunjung · Pemesanan WISNUS | [PNG](public/mock_up/pengunjung/03-pemesanan-mockup.png) | [Desktop](public/mock_up/pengunjung/03-pemesanan-desktop-full.png) · [Ponsel](public/mock_up/pengunjung/03-pemesanan-mobile-full.png) |
+| Pengunjung · Pemesanan WISMAN dan unggah paspor | [PNG](public/mock_up/pengunjung/03-pemesanan-wisman-mockup.png) | [Desktop](public/mock_up/pengunjung/03-pemesanan-wisman-desktop-full.png) · [Ponsel](public/mock_up/pengunjung/03-pemesanan-wisman-mobile-full.png) |
+| Pengunjung · Kalender, promo, harga tiket, dan riwayat | [PNG](public/mock_up/pengunjung/04-kalender-event-mockup.png) | [Desktop](public/mock_up/pengunjung/04-kalender-event-desktop-full.png) · [Ponsel](public/mock_up/pengunjung/04-kalender-event-mobile-full.png) |
+| Pengunjung · Harga tiket WISMAN | [PNG](public/mock_up/pengunjung/04-kalender-event-wisman-mockup.png) | [Desktop](public/mock_up/pengunjung/04-kalender-event-wisman-desktop-full.png) · [Ponsel](public/mock_up/pengunjung/04-kalender-event-wisman-mobile-full.png) |
+| Pengunjung · Profil dan reward | [PNG](public/mock_up/pengunjung/05-profil-reward-mockup.png) | [Desktop](public/mock_up/pengunjung/05-profil-reward-desktop-full.png) · [Ponsel](public/mock_up/pengunjung/05-profil-reward-mobile-full.png) |
+
+Rute `/visitor/transactions` merupakan alias yang mengarah ke bagian **Tiket &
+transaksi saya** di `/visitor/events#my-tickets`, bukan halaman terpisah.
+Screenshot kalender memuat bagian riwayat tersebut. Saat tangkapan demo dibuat,
+belum ada event atau promo aktif; riwayat transaksi dan poin menampilkan pesan
+koneksi database. Kondisi kosong dan pesan ini berasal dari aplikasi, bukan
+data mock yang direkayasa.
+
 ### 1. Masuk dan memilih role
 
 1. Buka `/` lalu pilih **Masuk**, atau buka `/login` secara langsung.
