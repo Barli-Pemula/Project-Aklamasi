@@ -51,6 +51,65 @@ SAGARA memiliki tiga role login: `pemerintah`, `pengelola_komunitas`, dan
 mancanegara) bukan role login; keduanya dipilih oleh Pengunjung di dalam proses
 pemesanan tiket.
 
+### Diagram gabungan alur penggunaan
+
+Garis diagram menggunakan konektor siku; verifikasi identitas pemerintah
+menerima panah langsung dari pengiriman dokumen Pengunjung. WISNUS dan WISMAN
+adalah kategori booking, bukan role.
+
+```mermaid
+%%{init: {"flowchart": {"curve": "stepAfter"}}}%%
+flowchart TD
+    A["Welcome SAGARA"] --> B["Login"]
+    B --> C{"Pilih role"}
+
+    C -->|Pemerintah| G0["Dashboard Pemerintah"]
+    G0 --> G1["Analitik, peta, dan indikator pariwisata"]
+    G0 --> G2["Kelola destinasi, event, dan harga tiket"]
+    G0 --> G3["Pantau transaksi dan verifikasi identitas"]
+    G0 --> G4["Laporan, kalender wisata, dan reward"]
+    G2 --> P0["Katalog dan harga tersedia untuk Pengunjung"]
+    P0 --> V0
+
+    C -->|Pengelola Komunitas| K0{"Akun disetujui?"}
+    K0 -->|Belum| K1["Menunggu persetujuan"]
+    K1 --> K0
+    K0 -->|Sudah| K2["Ruang kerja komunitas"]
+    K2 --> K3["Lihat profil, agenda, dan destinasi"]
+    K2 --> K4["Masukkan kode tiket untuk validasi"]
+    V10 --> K4
+    K4 --> K5{"Tiket valid?"}
+    K5 -->|Ya| K6["Konfirmasi tiket valid"]
+    K5 -->|Tidak| K7["Tampilkan tiket tidak valid"]
+
+    C -->|Pengunjung| V0["Beranda Pengunjung"]
+    V0 --> V1["Cari destinasi atau lihat kalender event"]
+    V1 --> V2["Pilih destinasi, tanggal, dan tiket"]
+    V2 --> V3{"Kategori wisatawan"}
+    V3 -->|WISNUS| V4["Isi NIK dan identitas"]
+    V3 -->|WISMAN| V5["Isi data paspor dan unggah dokumen"]
+    V4 --> V6["Periksa harga, promo, dan poin"]
+    V5 --> V6
+    V6 --> V7["Bayar melalui Midtrans"]
+    V7 --> V8{"Webhook mengonfirmasi pembayaran?"}
+    V8 -->|Belum| V9["Pesanan berstatus menunggu"]
+    V9 --> V8
+    V8 -->|Berhasil| V10["Tiket digital dan QR diterbitkan"]
+    V10 --> V11{"Kategori WISMAN?"}
+    V11 -->|Ya| V12["Opsi instalasi PWA tersedia"]
+    V12 --> V13["Opsional: izinkan notifikasi event"]
+    V11 -->|Tidak| V14["Lihat tiket dan profil"]
+    V13 --> V14
+    V14 --> V6
+
+    V5 -->|Identitas dan dokumen| G5["Pemerintah meninjau identitas"]
+    G5 --> G6["Setujui atau tolak dengan catatan"]
+
+    G0 --> G7["Keluar"]
+    K2 --> G7
+    V0 --> G7
+```
+
 ### Mockup yang tersedia
 
 Gambar di bawah menggunakan mockup yang sudah tersimpan di
@@ -84,22 +143,42 @@ ini **bukan screenshot live** dan tidak menggambarkan setiap layar checkout.
 
 ### 2. Alur Pengunjung: mencari, memesan, dan menggunakan tiket
 
-Diagram berikut menunjukkan urutan penggunaan. Status pembayaran baru berubah
-menjadi berhasil setelah notifikasi server Midtrans tervalidasi.
+Status pembayaran baru berubah menjadi berhasil setelah notifikasi server
+Midtrans tervalidasi.
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "stepAfter"}}}%%
 flowchart TD
-    A["Login sebagai Pengunjung"] --> B["Beranda: cari destinasi, tanggal, kategori"]
-    B --> C["Buka detail: foto, fasilitas, harga, jam buka, event"]
-    C --> D["Pesan tiket"]
-    D --> E["Pilih tanggal, jumlah, WISNUS atau WISMAN"]
-    E --> F["Isi identitas dan unggah dokumen sesuai kategori"]
-    F --> G["Pilih tiket reguler atau event"]
-    G --> H["Periksa harga, biaya, promo, dan poin"]
-    H --> I["Pilih metode pembayaran dan lanjut ke Midtrans"]
-    I --> J["Status menunggu sampai webhook mengonfirmasi pembayaran"]
-    J --> K["Tiket digital dan QR tersedia di Riwayat Transaksi"]
-    K --> L["Gunakan QR saat kunjungan; WISMAN dapat mengaktifkan PWA"]
+    A["Welcome SAGARA"] --> B["Login"]
+    B --> C["Pilih role: Pengunjung"]
+    C --> D["Beranda Pengunjung"]
+    D --> E{"Pilih layanan"}
+    E --> F["Cari destinasi"]
+    E --> G["Lihat kalender event"]
+    F --> H["Lihat detail destinasi"]
+    G --> I["Pilih event"]
+    H --> J["Pilih tanggal, jumlah, dan jenis tiket"]
+    I --> J
+    J --> K{"Kategori wisatawan"}
+    K -->|WISNUS| L["Isi identitas dan NIK"]
+    K -->|WISMAN| M["Isi data paspor dan unggah dokumen"]
+    L --> N["Periksa harga, promo, poin, dan biaya"]
+    M --> N
+    N --> O["Pilih metode pembayaran"]
+    O --> P["Bayar melalui Midtrans"]
+    P --> Q{"Webhook mengonfirmasi pembayaran?"}
+    Q -->|Belum| R["Status pembayaran menunggu"]
+    R --> Q
+    Q -->|Berhasil| S["Tiket digital dan QR tersedia"]
+    S --> T["Tunjukkan QR saat kunjungan"]
+    S --> U{"WISMAN?"}
+    U -->|Ya| V["Opsi instalasi PWA tersedia"]
+    V --> W{"Aktifkan notifikasi event?"}
+    W -->|Ya| X["Izinkan notifikasi pada browser"]
+    W -->|Tidak| Y["Lihat tiket dan profil"]
+    U -->|Tidak| Y
+    X --> Y
+    Y --> D
 ```
 
 Langkah-langkah di aplikasi:
@@ -152,6 +231,38 @@ Langkah-langkah di aplikasi:
 Mockup pemerintah yang sudah tersedia memperlihatkan tampilan analitik SAGARA.
 Pengelolaan tiket terbaru berada di modul operasional `/dashboard/tourism`.
 
+```mermaid
+%%{init: {"flowchart": {"curve": "stepAfter"}}}%%
+flowchart TD
+    A["Welcome SAGARA"] --> B["Login"]
+    B --> C["Pilih role: Pemerintah"]
+    C --> D["Dashboard Pemerintah"]
+    D --> E{"Pilih modul"}
+    E --> F["Analitik pariwisata Bali"]
+    F --> F1["Peta spasial dan sebaran destinasi"]
+    F --> F2["Pemerataan dan tekanan lingkungan"]
+    F --> F3["Rekomendasi, intervensi, dan dampak"]
+    F1 --> G["Tinjau informasi untuk mendukung keputusan"]
+    F2 --> G
+    F3 --> G
+    G --> D
+    E --> H["Operasional wisata"]
+    H --> H1["Kelola katalog destinasi"]
+    H --> H2["Kelola acara dan festival"]
+    H --> H3["Atur harga tiket WISNUS dan WISMAN"]
+    H --> H4["Pantau transaksi dan pembayaran"]
+    H --> H5["Tinjau identitas wisatawan"]
+    H --> H6["Laporan, kalender wisata, dan reward"]
+    H1 --> I["Informasi tersedia untuk Pengunjung"]
+    H2 --> I
+    H3 --> I
+    H4 --> D
+    H5 --> D
+    H6 --> D
+    I --> D
+    D --> J["Keluar"]
+```
+
 <p align="center">
   <img src="public/mock_up/dekstop/02-ikhtisar-eksekutif.png" alt="Mockup ikhtisar eksekutif SAGARA" width="820">
 </p>
@@ -191,6 +302,33 @@ akun disetujui, buka `/pengelola` untuk masuk ke ruang kerja komunitas dan
 kelola aktivitas yang tersedia bagi role tersebut. Alur dashboard
 analitik/intervensi yang lama tetap merupakan demonstrasi dan tidak sama dengan
 manajemen transaksi tiket pada `/dashboard/tourism`.
+
+```mermaid
+%%{init: {"flowchart": {"curve": "stepAfter"}}}%%
+flowchart TD
+    A["Welcome SAGARA"] --> B["Login"]
+    B --> C["Pilih role: Pengelola Komunitas"]
+    C --> D{"Akun disetujui?"}
+    D -->|Belum| E["Menunggu persetujuan"]
+    E --> D
+    D -->|Sudah| F["Ruang kerja destinasi"]
+    F --> G{"Pilih aktivitas"}
+    G --> H["Lihat profil dan status komunitas"]
+    G --> I["Lihat agenda kegiatan"]
+    G --> J["Lihat daftar destinasi yang dikelola"]
+    G --> K["Validasi tiket pengunjung"]
+    K --> L["Masukkan kode tiket dari QR"]
+    L --> M["Sistem memeriksa tiket"]
+    M --> N{"Hasil pemeriksaan"}
+    N -->|Valid| O["Tampilkan tiket valid"]
+    N -->|Tidak valid| P["Tampilkan pesan tiket tidak valid"]
+    H --> F
+    I --> F
+    J --> F
+    O --> F
+    P --> F
+    F --> Q["Keluar"]
+```
 
 ### 5. PWA dan notifikasi khusus WISMAN
 
