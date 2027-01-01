@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { Compass, LogOut, MapPin, ReceiptText, TicketCheck, UserRound } from "lucide-react";
 import { SagaraLogo } from "@/components/sagara-logo";
+import { PwaRegister } from "@/components/pwa-register";
 
 export default function VisitorLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="visitor-shell">
+      <PwaRegister />
       <header className="visitor-header">
         <Link href="/visitor" aria-label="Beranda Pengunjung SAGARA"><SagaraLogo className="sagara-logo-sidebar" /></Link>
         <nav aria-label="Navigasi Pengunjung">
           <Link href="/visitor">Beranda</Link>
           <Link href="/visitor/explore">Eksplorasi</Link>
+          <Link href="/visitor/profile">Poin & profil</Link>
           <Link href="/visitor/transactions">Transaksi</Link>
         </nav>
         <form action="/api/auth/logout" method="post">

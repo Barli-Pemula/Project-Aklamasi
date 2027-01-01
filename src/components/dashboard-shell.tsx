@@ -51,6 +51,7 @@ const desktopNavigation: { key: ModuleKey; label: string }[] = [
   { key: "interventions", label: "Intervensi" },
   { key: "impact", label: "Dampak & SDGs" },
   { key: "reports", label: "Laporan" },
+  { key: "tourism", label: "Operasional Wisata" },
   { key: "settings", label: "Pengaturan" },
 ];
 

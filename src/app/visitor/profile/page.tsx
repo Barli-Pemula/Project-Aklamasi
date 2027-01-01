@@ -1,6 +1,7 @@
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { UserRound } from "lucide-react";
+import { RewardsPanel } from "@/components/rewards-panel";
 
 export const instant = false;
 
@@ -19,6 +20,7 @@ export default async function VisitorProfilePage() {
         <p>{session.email}</p>
         <div className="status-badge status-aktif">Pengunjung aktif</div>
       </section>
+      <RewardsPanel />
     </div>
   );
 }

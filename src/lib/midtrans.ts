@@ -23,10 +23,18 @@ export function verifyMidtransSignature(body: {
   signature_key?: string;
 }) {
   const serverKey = process.env.MIDTRANS_SERVER_KEY;
-  if (!serverKey) return false;
+  if (
+    !serverKey
+    || !body.order_id
+    || !body.status_code
+    || !body.gross_amount
+    || !body.signature_key
+    || !/^[0-9a-f]{128}$/i.test(body.signature_key)
+  ) return false;
   const input = `${body.order_id}${body.status_code}${body.gross_amount}${serverKey}`;
-  const expected = crypto.createHash("sha512").update(input).digest("hex");
-  return expected === body.signature_key;
+  const expected = crypto.createHash("sha512").update(input).digest();
+  const supplied = Buffer.from(body.signature_key, "hex");
+  return supplied.length === expected.length && crypto.timingSafeEqual(supplied, expected);
 }
 
 export function mapMidtransStatus(body: {

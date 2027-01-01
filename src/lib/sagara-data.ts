@@ -10,6 +10,7 @@ import {
   Leaf,
   Map,
   Settings2,
+  TicketCheck,
   Wallet,
 } from "lucide-react";
 
@@ -24,7 +25,8 @@ export type ModuleKey =
   | "interventions"
   | "impact"
   | "reports"
-  | "settings";
+  | "settings"
+  | "tourism";
 
 export type ModuleInfo = {
   title: string;
@@ -99,6 +101,12 @@ export const moduleInfo: Record<ModuleKey, ModuleInfo> = {
     description: "Preferensi tampilan dan informasi sistem demonstrasi.",
     icon: Settings2,
     href: "/dashboard/settings",
+  },
+  tourism: {
+    title: "Operasional pariwisata",
+    description: "Kelola destinasi, tiket, transaksi, identitas, dan kalender kegiatan.",
+    icon: TicketCheck,
+    href: "/dashboard/tourism",
   },
 };
 

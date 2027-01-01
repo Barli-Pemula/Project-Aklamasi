@@ -17,6 +17,13 @@ export type TransactionRecord = {
   visit_date: string;
   quantity: number;
   unit_price: number;
+  subtotal?: number;
+  service_fee?: number;
+  discount?: number;
+  points_used?: number;
+  traveler_type?: "wisnus" | "wisman";
+  ticket_type?: string;
+  event_id?: string | null;
   total: number;
   payment_status: TransactionStatus;
   gateway_status: string | null;
