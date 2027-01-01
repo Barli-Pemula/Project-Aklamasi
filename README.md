@@ -110,6 +110,27 @@ flowchart TD
     V0 --> G7
 ```
 
+### Screenshot live mobile tanpa bingkai
+
+Screenshot berikut diambil langsung dari halaman aplikasi lokal pada lebar
+layar ponsel 393 px, tanpa bingkai perangkat atau dekorasi mockup. Tersedia
+tangkapan viewport 393 × 852 px dan tangkapan layar penuh untuk melihat konten
+di bawah lipatan. Pilih folder role untuk membuka seluruh screenshot pada role
+tersebut.
+
+| Role | Cakupan |
+| --- | --- |
+| Publik | [Beranda](public/mock_up/live-mobile/publik/00-beranda-viewport.png) · login untuk [Pemerintah](public/mock_up/live-mobile/publik/01-login-pemerintah-viewport.png), [Pengelola](public/mock_up/live-mobile/publik/01-login-pengelola-komunitas-viewport.png), dan [Pengunjung](public/mock_up/live-mobile/publik/01-login-pengunjung-viewport.png) · [pendaftaran](public/mock_up/live-mobile/publik/02-pendaftaran-viewport.png) · [semua screenshot](public/mock_up/live-mobile/publik/) |
+| Pemerintah | [Ikhtisar](public/mock_up/live-mobile/pemerintah/02-ikhtisar-eksekutif-viewport.png) · [intelijen spasial](public/mock_up/live-mobile/pemerintah/03-intelijen-spasial-viewport.png) · [pemerataan wilayah](public/mock_up/live-mobile/pemerintah/04-pemerataan-wilayah-viewport.png) · [intelijen keputusan](public/mock_up/live-mobile/pemerintah/05-intelijen-keputusan-viewport.png) · [lingkungan](public/mock_up/live-mobile/pemerintah/06-daya-dukung-lingkungan-viewport.png) · [PWA & konservasi](public/mock_up/live-mobile/pemerintah/07-pwa-konservasi-viewport.png) · [komunitas](public/mock_up/live-mobile/pemerintah/08-komunitas-stt-viewport.png) · [intervensi](public/mock_up/live-mobile/pemerintah/09-intervensi-viewport.png) · [dampak & SDGs](public/mock_up/live-mobile/pemerintah/10-dampak-sdgs-viewport.png) · [laporan](public/mock_up/live-mobile/pemerintah/11-pusat-laporan-viewport.png) · [operasional wisata](public/mock_up/live-mobile/pemerintah/12-operasional-pariwisata-viewport.png) · [pengaturan](public/mock_up/live-mobile/pemerintah/13-pengaturan-viewport.png) · [semua halaman dan tab operasional](public/mock_up/live-mobile/pemerintah/) |
+| Pengelola | [ringkasan](public/mock_up/live-mobile/pengelola/00-ringkasan-viewport.png) · [validasi tiket](public/mock_up/live-mobile/pengelola/01-validasi-tiket-viewport.png) · [semua screenshot](public/mock_up/live-mobile/pengelola/) |
+| Pengunjung | [beranda](public/mock_up/live-mobile/pengunjung/00-beranda-viewport.png) · [eksplorasi](public/mock_up/live-mobile/pengunjung/01-eksplorasi-viewport.png) · [detail destinasi](public/mock_up/live-mobile/pengunjung/02-detail-destinasi-kuta-viewport.png) · [pemesanan WISNUS](public/mock_up/live-mobile/pengunjung/03-pemesanan-wisnus-viewport.png) · [pemesanan WISMAN](public/mock_up/live-mobile/pengunjung/04-pemesanan-wisman-viewport.png) · [kalender WISNUS](public/mock_up/live-mobile/pengunjung/05-kalender-event-wisnus-viewport.png) · [kalender WISMAN](public/mock_up/live-mobile/pengunjung/06-kalender-event-wisman-viewport.png) · [profil dan reward](public/mock_up/live-mobile/pengunjung/07-profil-reward-viewport.png) · [riwayat tiket](public/mock_up/live-mobile/pengunjung/08-riwayat-tiket-viewport.png) · [semua screenshot](public/mock_up/live-mobile/pengunjung/) |
+
+Screenshot full-page menggunakan nama yang sama dengan akhiran `-full.png`;
+screenshot viewport berakhiran `-viewport.png`. `/visitor/transactions`
+mengarah ke bagian riwayat tiket di kalender event. Beberapa fitur operasional
+membutuhkan koneksi Supabase; screenshot memperlihatkan kondisi aplikasi saat
+data tersebut tidak tersedia.
+
 ### Mockup yang tersedia
 
 Gambar berikut memakai tangkapan layar halaman SAGARA yang benar-benar dirender
