@@ -112,21 +112,20 @@ flowchart TD
 
 ### Mockup yang tersedia
 
-Gambar di bawah menggunakan mockup yang sudah tersimpan di
-`public/mock_up/dekstop/` dan `public/mock_up/Handphone/`. Tidak ada mockup
-laptop baru yang dibuat untuk README ini. Mockup tersebut merupakan referensi
-visual antarmuka SAGARA dan sebagian mendahului modul booking terbaru; gambar
-ini **bukan screenshot live** dan tidak menggambarkan setiap layar checkout.
+Mockup baru berikut merangkum beranda Pengunjung SAGARA pada desktop dan
+ponsel, termasuk pencarian destinasi, pemesanan, dan rekomendasi wisata. Ini
+adalah konsep visual, **bukan screenshot live**.
 
 <p align="center">
-  <img src="public/mock_up/dekstop/00-beranda-publik.png" alt="Mockup beranda publik SAGARA pada desktop" width="820">
+  <img src="public/mock_up/sagara-visitor-home.png" alt="Mockup beranda Pengunjung SAGARA pada desktop dan ponsel" width="820">
 </p>
-<p align="center"><em>Tahap masuk: beranda publik dan pintu menuju login.</em></p>
+<p align="center"><em>Konsep antarmuka Pengunjung SAGARA — desktop dan mobile.</em></p>
 
-<p align="center">
-  <img src="public/mock_up/Handphone/00-beranda-publik.png" alt="Mockup beranda publik SAGARA pada ponsel" width="320">
-</p>
-<p align="center"><em>Referensi tampilan mobile yang sudah tersedia di folder public.</em></p>
+Foto pada mockup: [Jatiluwih — Imacim / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jatiluwih_rice_terraces.jpg),
+[Bedugul — Rayansharif / Wikimedia Commons, CC BY-SA 3.0](https://commons.wikimedia.org/wiki/File:Lake_Bratan,_Bali.jpg),
+[Canggu — Mx. Granger / Wikimedia Commons, CC0](https://commons.wikimedia.org/wiki/File:Canggu_beach_4.jpg), dan
+[Kuta — Jakub Hałun / Wikimedia Commons, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Kuta_Beach,_Bali,_20220825_1706_0864.jpg).
+Foto dipotong untuk komposisi mockup.
 
 ### 1. Masuk dan memilih role
 
