@@ -110,13 +110,15 @@ flowchart TD
     V0 --> G7
 ```
 
-### Screenshot live mobile dengan bingkai iPhone
+### Screenshot live mobile
 
 Screenshot berikut diambil langsung dari halaman aplikasi lokal pada viewport
-ponsel 393 × 852 px. Tangkapan viewport ditampilkan dengan bingkai bergaya
-iPhone; tangkapan full-page tetap tanpa bingkai agar konten di bawah lipatan
-tetap terbaca. Pilih folder role untuk membuka seluruh screenshot pada role
-tersebut.
+ponsel 393 × 852 px. File asli (`-viewport.png` dan `-full.png`) tetap tanpa
+bingkai di folder role masing-masing. Salinan `-viewport.png` dengan bingkai
+iPhone disimpan terpisah di [folder bingkai](public/mock_up/live-mobile/bingkai/)
+dan dikelompokkan per role; tangkapan full-page tetap tanpa bingkai agar konten
+di bawah lipatan terbaca. Pilih folder role untuk membuka seluruh screenshot
+pada role tersebut.
 
 | Role | Cakupan |
 | --- | --- |
@@ -124,6 +126,8 @@ tersebut.
 | Pemerintah | [Ikhtisar](public/mock_up/live-mobile/pemerintah/02-ikhtisar-eksekutif-viewport.png) · [intelijen spasial](public/mock_up/live-mobile/pemerintah/03-intelijen-spasial-viewport.png) · [pemerataan wilayah](public/mock_up/live-mobile/pemerintah/04-pemerataan-wilayah-viewport.png) · [intelijen keputusan](public/mock_up/live-mobile/pemerintah/05-intelijen-keputusan-viewport.png) · [lingkungan](public/mock_up/live-mobile/pemerintah/06-daya-dukung-lingkungan-viewport.png) · [PWA & konservasi](public/mock_up/live-mobile/pemerintah/07-pwa-konservasi-viewport.png) · [komunitas](public/mock_up/live-mobile/pemerintah/08-komunitas-stt-viewport.png) · [intervensi](public/mock_up/live-mobile/pemerintah/09-intervensi-viewport.png) · [dampak & SDGs](public/mock_up/live-mobile/pemerintah/10-dampak-sdgs-viewport.png) · [laporan](public/mock_up/live-mobile/pemerintah/11-pusat-laporan-viewport.png) · [operasional wisata](public/mock_up/live-mobile/pemerintah/12-operasional-pariwisata-viewport.png) · [pengaturan](public/mock_up/live-mobile/pemerintah/13-pengaturan-viewport.png) · [semua halaman dan tab operasional](public/mock_up/live-mobile/pemerintah/) |
 | Pengelola | [ringkasan](public/mock_up/live-mobile/pengelola/00-ringkasan-viewport.png) · [validasi tiket](public/mock_up/live-mobile/pengelola/01-validasi-tiket-viewport.png) · [semua screenshot](public/mock_up/live-mobile/pengelola/) |
 | Pengunjung | [beranda](public/mock_up/live-mobile/pengunjung/00-beranda-viewport.png) · [eksplorasi](public/mock_up/live-mobile/pengunjung/01-eksplorasi-viewport.png) · [detail destinasi](public/mock_up/live-mobile/pengunjung/02-detail-destinasi-kuta-viewport.png) · [pemesanan WISNUS](public/mock_up/live-mobile/pengunjung/03-pemesanan-wisnus-viewport.png) · [pemesanan WISMAN](public/mock_up/live-mobile/pengunjung/04-pemesanan-wisman-viewport.png) · [kalender WISNUS](public/mock_up/live-mobile/pengunjung/05-kalender-event-wisnus-viewport.png) · [kalender WISMAN](public/mock_up/live-mobile/pengunjung/06-kalender-event-wisman-viewport.png) · [profil dan reward](public/mock_up/live-mobile/pengunjung/07-profil-reward-viewport.png) · [riwayat tiket](public/mock_up/live-mobile/pengunjung/08-riwayat-tiket-viewport.png) · [semua screenshot](public/mock_up/live-mobile/pengunjung/) |
+
+Versi berbingkai iPhone tersedia terpisah per role: [Publik](public/mock_up/live-mobile/bingkai/publik/) · [Pemerintah](public/mock_up/live-mobile/bingkai/pemerintah/) · [Pengelola](public/mock_up/live-mobile/bingkai/pengelola/) · [Pengunjung](public/mock_up/live-mobile/bingkai/pengunjung/).
 
 Screenshot full-page menggunakan nama yang sama dengan akhiran `-full.png`;
 screenshot viewport berakhiran `-viewport.png`. `/visitor/transactions`
