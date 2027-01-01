@@ -112,24 +112,21 @@ flowchart TD
 
 ### Mockup yang tersedia
 
-Mockup baru berikut merangkum beranda Pengunjung SAGARA pada desktop dan
-ponsel, termasuk pencarian destinasi, pemesanan, dan rekomendasi wisata. Ini
-adalah konsep visual, **bukan screenshot live**.
+Gambar berikut memakai tangkapan layar halaman SAGARA yang benar-benar dirender
+oleh aplikasi lokal, lalu ditempatkan di dalam bingkai perangkat. Isi halaman
+bukan ilustrasi atau rancangan ulang; data yang terlihat menggunakan mode demo.
 
 <p align="center">
-  <img src="public/mock_up/sagara-visitor-home.png" alt="Mockup beranda Pengunjung SAGARA pada desktop dan ponsel" width="820">
+  <img src="public/mock_up/sagara-visitor-home.png" alt="Tangkapan layar aktual beranda Pengunjung SAGARA pada desktop dan ponsel" width="820">
 </p>
-<p align="center"><em>Konsep antarmuka Pengunjung SAGARA — desktop dan mobile.</em></p>
+<p align="center"><em>Tampilan aktual beranda Pengunjung SAGARA — mode demo, desktop dan mobile.</em></p>
 
-Foto pada mockup: [Jatiluwih — Imacim / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jatiluwih_rice_terraces.jpg),
-[Bedugul — Rayansharif / Wikimedia Commons, CC BY-SA 3.0](https://commons.wikimedia.org/wiki/File:Lake_Bratan,_Bali.jpg),
-[Canggu — Mx. Granger / Wikimedia Commons, CC0](https://commons.wikimedia.org/wiki/File:Canggu_beach_4.jpg), dan
-[Kuta — Jakub Hałun / Wikimedia Commons, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Kuta_Beach,_Bali,_20220825_1706_0864.jpg).
-Foto dipotong untuk komposisi mockup.
+Foto latar beranda: [Jatiluwih — Imacim / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jatiluwih_rice_terraces.jpg).
 
-Mockup alur publik, login, dan dashboard juga tersedia per halaman. Seluruhnya
-memakai bingkai laptop/ponsel, palet hijau-sage, dan penanda data demonstrasi
-yang sama. Gambar ini adalah konsep visual, bukan screenshot live.
+Setiap halaman pada daftar di bawah memiliki versi desktop dan ponsel. Layar
+di dalam bingkai adalah tangkapan viewport dari halaman lokal yang sesuai;
+bingkai laptop/ponsel di luarnya menggunakan sistem visual yang sama. Ini
+bukan tangkapan situs produksi dan angka atau data dapat berbeda.
 
 | Halaman | Desktop | Ponsel |
 | --- | --- | --- |
