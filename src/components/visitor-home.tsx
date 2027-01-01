@@ -120,7 +120,7 @@ export function VisitorHome() {
       </section>
 
       <section className="travel-quick-links" aria-label="Informasi perjalanan">
-        <Link href="/visitor/transactions"><TicketCheck size={20} /><span><strong>Pemesanan saya</strong><small>Lihat tiket dan status pembayaran</small></span><ArrowRight size={16} /></Link>
+        <Link href="/visitor/events#my-tickets"><TicketCheck size={20} /><span><strong>Pemesanan saya</strong><small>Lihat tiket dan status pembayaran</small></span><ArrowRight size={16} /></Link>
         <Link className="travel-reward-quick" href="/visitor/profile"><span className="travel-reward-icon"><Wallet size={20} /></span><span><strong>{rewardBalance === null ? "Poin saya" : `${rewardBalance.toLocaleString("id-ID")} poin`}</strong><small>{rewardBalance === null ? "Lihat program reward" : "Gunakan poin saat memesan tiket"}</small></span><Gift size={17} /></Link>
       </section>
 

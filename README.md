@@ -39,7 +39,9 @@ npm run build
 - `/dashboard/tourism` — government tourism operations, transactions, identity review, reporting, events, and rewards
 - `/visitor` — visitor home, destinations, events, bookings, transactions, and rewards
 - `/visitor/explore` and `/visitor/explore/[id]` — destination catalog and details
+- `/visitor/events` — event calendar, Bali events, active promo codes, date-specific ticket prices, and ticket history
 - `/visitor/booking` — ticket booking and identity verification
+- `/visitor/transactions` — compatibility redirect to the ticket-history section in `/visitor/events`
 - `/pengelola` — community manager workspace
 
 ## Panduan alur penggunaan
@@ -132,10 +134,11 @@ Langkah-langkah di aplikasi:
 8. **Tunggu konfirmasi pembayaran.** Redirect kembali dari Midtrans bukan bukti
    pembayaran berhasil. Status tetap menunggu sampai webhook Midtrans dengan
    signature valid diterima server.
-9. **Buka `/visitor/transactions`** untuk melihat status pesanan. Setelah
-   pembayaran terkonfirmasi, tiket digital dan QR ditampilkan di riwayat
-   tersebut. Tunjukkan QR saat pemeriksaan masuk; identitas dapat diperiksa oleh
-   petugas sesuai prosedur destinasi.
+9. **Buka `/visitor/events`** dan pilih bagian **Tiket & transaksi saya** untuk
+   melihat status pesanan. Tautan lama `/visitor/transactions` mengarah ke bagian
+   yang sama. Setelah pembayaran terkonfirmasi, tiket digital dan QR ditampilkan
+   di riwayat tersebut. Tunjukkan QR saat pemeriksaan masuk; identitas dapat
+   diperiksa oleh petugas sesuai prosedur destinasi.
 10. **Lihat poin dan profil** di `/visitor/profile`. Saldo, level, serta
     riwayat poin ditampilkan sesuai transaksi dan pengaturan reward.
 

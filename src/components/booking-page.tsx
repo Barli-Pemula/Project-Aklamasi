@@ -82,11 +82,17 @@ function onDate(event: EventOption, date: string) {
 export function BookingPage({
   destinationId,
   eventId,
+  initialVisitDate,
 }: {
   destinationId: string;
   eventId: string;
+  initialVisitDate: string;
 }) {
   const [visitDate, setVisitDate] = useState(() => {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(initialVisitDate)) {
+      const parsed = new Date(`${initialVisitDate}T00:00:00Z`);
+      if (!Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(initialVisitDate)) return initialVisitDate;
+    }
     return baliToday();
   });
   const [catalog, setCatalog] = useState<CatalogResponse>({
@@ -399,7 +405,7 @@ export function BookingPage({
             {submitting ? "Menghubungkan pembayaran…" : <>Lanjutkan pembayaran <TicketCheck size={16} /></>}
           </button>}
           <p className="booking-secure-note"><ShieldCheck size={14} /> Pembayaran diproses melalui Midtrans. Tiket terbit setelah notifikasi pembayaran tervalidasi.</p>
-          <Link className="booking-help-link" href="/visitor/transactions">Lihat riwayat pemesanan</Link>
+          <Link className="booking-help-link" href="/visitor/events#my-tickets">Lihat tiket dan transaksi saya</Link>
         </aside>
       </form>
     </div>

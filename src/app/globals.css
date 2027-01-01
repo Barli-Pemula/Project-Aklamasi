@@ -1289,6 +1289,7 @@ button, a { touch-action: manipulation; }
     padding: 7px 6px calc(7px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
     background: rgba(255,255,255,.97); box-shadow: 0 -8px 24px rgba(24,47,37,.08);
   }
+  .visitor-shell .visitor-bottom-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .visitor-bottom-nav a { display: flex; min-width: 44px; min-height: 48px; align-items: center; justify-content: center; flex-direction: column; gap: 3px; color: #70757a; font-size: 10px; font-weight: 650; }
   .visitor-bottom-nav a:hover { color: var(--forest-700); }
   .visitor-header { position: sticky; }
@@ -1593,6 +1594,8 @@ button, a { touch-action: manipulation; }
 .gov-tourism-heading h1 { margin: 7px 0 4px; color: #233c2d; font-size: clamp(27px,3vw,38px); letter-spacing: -.04em; }
 .gov-tourism-heading p { margin: 0; color: #69776e; font-size: 13px; }
 .gov-tourism-heading .button { min-height: 44px; white-space: nowrap; }
+.gov-tourism-heading-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.gov-tourism-heading-actions .button { justify-content: center; }
 .gov-tourism-tabs { display: flex; gap: 5px; overflow-x: auto; margin-bottom: 17px; padding: 5px; border: 1px solid #e2e8e2; border-radius: 12px; background: #fff; scrollbar-width: thin; }
 .gov-tourism-tabs button { display: inline-flex; min-height: 42px; flex: 0 0 auto; align-items: center; gap: 7px; padding: 0 12px; border: 0; border-radius: 8px; color: #627167; background: transparent; cursor: pointer; font-size: 11px; font-weight: 700; transition: color .16s ease, background .16s ease; }
 .gov-tourism-tabs button:hover { color: #244b34; background: #f3f7f2; }
@@ -1626,12 +1629,18 @@ button, a { touch-action: manipulation; }
 .gov-bar-column strong { color: #5f6f63; font-size: 9px; font-weight: 600; }
 .gov-bar-column > span { width: min(25px,70%); min-height: 3px; border-radius: 5px 5px 0 0; background: linear-gradient(180deg,#8ba681,#4c7153); }
 .gov-bar-column small { color: #78847c; font-size: 9px; }
-.gov-visitor-split { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 22px 0 17px; }
-.gov-visitor-split > div { display: grid; gap: 4px; padding: 12px; border-radius: 10px; background: #f5f8f4; }
-.gov-visitor-split strong { color: #31523b; font-family: var(--font-jakarta); font-size: 24px; }
-.gov-visitor-split span { color: #738077; font-size: 10px; }
-.gov-share-track { height: 9px; overflow: hidden; border-radius: 99px; background: #e5ece5; }
-.gov-share-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#54785a,#b39a62); }
+.gov-visitor-composition { display: flex; align-items: center; gap: 18px; margin: 18px 0 13px; }
+.gov-visitor-donut { position: relative; display: grid; width: 132px; aspect-ratio: 1; flex: none; place-items: center; border-radius: 50%; }
+.gov-visitor-donut::before { position: absolute; width: 76%; aspect-ratio: 1; border-radius: 50%; background: white; content: ""; }
+.gov-visitor-donut > div { position: relative; z-index: 1; display: grid; gap: 2px; text-align: center; }
+.gov-visitor-donut strong { color: #2d4335; font-family: var(--font-jakarta); font-size: 21px; font-variant-numeric: tabular-nums; }
+.gov-visitor-donut span { color: #738077; font-size: 9px; }
+.gov-visitor-legend { display: grid; min-width: 0; flex: 1; gap: 13px; }
+.gov-visitor-legend > div { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px; }
+.gov-visitor-legend span { display: inline-flex; min-width: 0; align-items: center; gap: 7px; color: #657469; font-size: 10px; }
+.gov-visitor-legend i { width: 9px; height: 9px; flex: none; border-radius: 50%; background: #64836a; }
+.gov-visitor-legend i.is-international { background: #bd9955; }
+.gov-visitor-legend strong { color: #2f4938; font-size: 12px; font-variant-numeric: tabular-nums; }
 .gov-inline-action { display: inline-flex; min-height: 42px; align-items: center; gap: 7px; margin-top: 13px; padding: 0; border: 0; color: #426849; background: transparent; cursor: pointer; font-size: 11px; font-weight: 750; }
 .gov-shortcuts-panel { padding-bottom: 14px; }
 .gov-shortcuts { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 8px; }
@@ -1748,6 +1757,10 @@ button, a { touch-action: manipulation; }
   .destination-detail-content { grid-template-columns: 1fr; }
   .destination-booking-card { position: static; grid-row: 1; }
   .gov-tourism-heading { align-items: flex-start; flex-direction: column; }
+  .gov-tourism-heading-actions { width: 100%; }
+  .gov-tourism-heading-actions .button { flex: 1; justify-content: center; }
+  .gov-visitor-donut { width: 116px; }
+  .gov-visitor-composition { gap: 13px; }
   .gov-metric-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .gov-calendar-layout, .gov-report-panel { grid-template-columns: 1fr; }
   .gov-calendar-grid:not(.gov-calendar-weekdays) button { min-height: 41px; }
@@ -2285,4 +2298,74 @@ button, a { touch-action: manipulation; }
     margin-top: 20px;
     padding: 20px;
   }
+}
+
+.visitor-events-page { color: #25332b; }
+.visitor-events-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin: 6px 0 25px; }
+.visitor-events-heading h1 { margin: 7px 0 5px; color: #263b30; font-size: clamp(30px,4vw,42px); letter-spacing: -.04em; }
+.visitor-events-heading p { margin: 0; color: #6e7c72; }
+.visitor-events-heading > a { display: inline-flex; min-height: 44px; align-items: center; gap: 7px; padding: 0 13px; border: 1px solid #dfe7df; border-radius: 10px; color: #355f46; background: white; font-size: 12px; font-weight: 750; white-space: nowrap; }
+.visitor-events-layout { display: grid; grid-template-columns: minmax(300px,.92fr) minmax(0,1.08fr); gap: 16px; }
+.visitor-calendar-panel, .visitor-agenda-panel { min-width: 0; padding: 21px; border: 1px solid #e4eae4; border-radius: 16px; background: white; box-shadow: 0 7px 22px rgba(25,49,36,.045); }
+.visitor-calendar-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
+.visitor-calendar-heading h2 { margin: 0; color: #304437; font-size: 17px; text-transform: capitalize; }
+.visitor-calendar-heading button { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid #e2e9e2; border-radius: 10px; color: #55715b; background: white; cursor: pointer; }
+.visitor-calendar-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 5px; }
+.visitor-calendar-weekdays { margin-bottom: 5px; text-align: center; }
+.visitor-calendar-weekdays span { padding: 7px 0; color: #78847b; font-size: 10px; font-weight: 750; }
+.visitor-calendar-days button { position: relative; display: grid; min-height: 46px; place-items: center; border: 1px solid transparent; border-radius: 9px; color: #405346; background: #f8faf8; cursor: pointer; font-size: 12px; }
+.visitor-calendar-days button:hover { border-color: #d4e1d4; background: #f0f6ef; }
+.visitor-calendar-days button.is-outside { color: #a6afa8; background: white; }
+.visitor-calendar-days button.is-selected { border-color: #527357; color: white; background: #365a3d; }
+.visitor-calendar-days button.has-event i { position: absolute; bottom: 5px; width: 5px; height: 5px; border-radius: 50%; background: #bd9955; }
+.visitor-calendar-days button.is-selected.has-event i { background: white; }
+.visitor-calendar-legend { display: flex; align-items: center; gap: 7px; margin-top: 13px; color: #718076; font-size: 11px; }
+.visitor-calendar-legend i { width: 7px; height: 7px; border-radius: 50%; background: #bd9955; }
+.visitor-agenda-panel > h2 { margin: 5px 0 4px; color: #2d4335; font-size: 20px; text-transform: capitalize; }
+.visitor-agenda-panel > p { margin: 0 0 13px; color: #748178; font-size: 12px; }
+.visitor-agenda-list { display: grid; gap: 10px; }
+.visitor-agenda-card { display: grid; gap: 8px; padding: 14px; border: 1px solid #e7ece7; border-radius: 12px; background: #fbfcfb; }
+.visitor-agenda-card > span, .visitor-promo-card > span { display: inline-flex; width: fit-content; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 999px; color: #547148; background: #eff4e9; font-size: 10px; font-weight: 800; }
+.visitor-agenda-card h3 { margin: 0; color: #304437; font-size: 15px; }
+.visitor-agenda-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; color: #748178; font-size: 11px; }
+.visitor-agenda-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.visitor-agenda-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid #e8ede8; }
+.visitor-agenda-footer strong { color: #31583e; font-size: 13px; }
+.visitor-agenda-footer a, .visitor-promo-destination a { display: inline-flex; min-height: 40px; align-items: center; gap: 6px; color: #315f42; font-size: 12px; font-weight: 800; }
+.visitor-events-section { margin-top: 34px; scroll-margin-top: 92px; }
+.visitor-events-section > h2 { margin: 6px 0 5px; color: #293e32; font-size: 23px; }
+.visitor-events-section > p { margin: 0 0 16px; color: #728076; font-size: 13px; }
+.visitor-promo-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 13px; }
+.visitor-promo-card { display: grid; align-content: start; justify-items: start; gap: 10px; padding: 17px; border: 1px solid #eadfbe; border-radius: 14px; background: #fcf8ed; }
+.visitor-promo-card > div { display: grid; gap: 4px; }
+.visitor-promo-card strong { color: #4d4229; font-size: 14px; }
+.visitor-promo-card small { color: #7d704f; font-size: 11px; }
+.visitor-promo-card code { padding: 7px 9px; border: 1px dashed #c6a85f; border-radius: 7px; color: #735d2e; background: white; font-weight: 800; }
+.visitor-promo-destinations { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.visitor-promo-destination { overflow: hidden; border: 1px solid #e5eae5; border-radius: 14px; background: white; }
+.visitor-promo-photo { position: relative; display: block; height: 155px; background: #e7ede7; }
+.visitor-promo-photo img { object-fit: cover; }
+.visitor-promo-destination > div { display: grid; gap: 7px; padding: 14px; }
+.visitor-promo-destination h3 { margin: 0; color: #2f4436; font-size: 16px; }
+.visitor-promo-destination p { margin: 0; color: #748178; font-size: 11px; }
+.visitor-promo-prices { display: grid; gap: 5px; padding: 9px 0; border-top: 1px solid #edf0ed; border-bottom: 1px solid #edf0ed; }
+.visitor-promo-prices span { display: flex; justify-content: space-between; gap: 8px; color: #728076; font-size: 11px; }
+.visitor-promo-prices strong { color: #31583e; }
+.visitor-ticket-history { margin-top: 42px; scroll-margin-top: 92px; }
+.visitor-ticket-history > .visitor-section-heading { align-items: center; margin-bottom: 16px; }
+.visitor-ticket-history > .visitor-section-heading h2 { margin: 5px 0 0; color: #293e32; font-size: 23px; }
+.visitor-ticket-history .transaction-list { margin-bottom: 14px; }
+.visitor-event-error { margin: 12px 0; padding: 12px; border: 1px solid #eed9d6; border-radius: 10px; color: #8e4038; background: #fbefed; font-size: 12px; }
+.visitor-events-loading { padding: 16px; border: 1px dashed #d9e1da; border-radius: 12px; color: #6f7d73; background: #fbfcfb; font-size: 13px; }
+@media (max-width: 900px) {
+  .visitor-events-layout { grid-template-columns: 1fr; }
+  .visitor-promo-destinations { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  .visitor-events-heading { align-items: flex-start; flex-direction: column; }
+  .visitor-events-heading > a { width: 100%; justify-content: center; }
+  .visitor-calendar-panel, .visitor-agenda-panel { padding: 15px; }
+  .visitor-calendar-grid { gap: 3px; }
+  .visitor-calendar-days button { min-height: 44px; }
+  .visitor-promo-grid, .visitor-promo-destinations { grid-template-columns: 1fr; }
 }

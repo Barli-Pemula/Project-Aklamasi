@@ -252,7 +252,7 @@ export async function POST(request: Request) {
         customer_details: { first_name: session.name, email: session.email },
         enabled_payments: paymentOptions[paymentMethod as PaymentMethod],
         callbacks: {
-          finish: `${process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin}/visitor/transactions`,
+          finish: `${process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin}/visitor/events#my-tickets`,
         },
       }),
       cache: "no-store",

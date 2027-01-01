@@ -312,8 +312,11 @@ export function GovernmentTourism() {
   return (
     <div className="gov-tourism-page">
       <header className="gov-tourism-heading">
-        <div><span className="travel-eyebrow">PEMERINTAH · SISTEM PARIWISATA DIGITAL</span><h1>Operasional Pariwisata Bali</h1><p>Data kunjungan, tiket, transaksi, destinasi, dan layanan wisata dalam satu ruang kerja.</p></div>
-        <button className="button button-outline" type="button" onClick={() => void load()} disabled={loading}><RefreshCw size={15} /> Perbarui data</button>
+        <div><span className="travel-eyebrow">PEMERINTAH · SISTEM PARIWISATA DIGITAL</span><h1>Pusat Kendali Pariwisata Bali</h1><p>Data kunjungan, tiket, transaksi, destinasi, dan layanan wisata dalam satu ruang kerja.</p></div>
+        <div className="gov-tourism-heading-actions">
+          <button className="button button-outline" type="button" onClick={() => openTab("reports")}><ArrowDownToLine size={15} /> Atur laporan</button>
+          <button className="button button-outline" type="button" onClick={() => void load()} disabled={loading}><RefreshCw size={15} /> Perbarui data</button>
+        </div>
       </header>
       <nav className="gov-tourism-tabs" aria-label="Modul operasional pariwisata">
         {tabs.map(({ id, label, icon: Icon }) => <button type="button" className={tab === id ? "is-active" : ""} key={id} onClick={() => openTab(id)}><Icon size={16} />{label}</button>)}
@@ -373,6 +376,8 @@ function OverviewPanel({ data, setTab }: { data: GovernmentData; setTab: (tab: T
     { label: "Perlu verifikasi", value: data.stats.pendingIdentityReviews.toLocaleString("id-ID"), note: `${data.stats.activeUsers} pengguna aktif`, icon: FileCheck2 },
   ];
   const maxVisits = Math.max(1, ...data.visitMonths.map((item) => item.visits));
+  const travelerTotal = data.stats.wisnus + data.stats.wisman;
+  const wisnusShare = travelerTotal ? data.stats.wisnus / travelerTotal * 100 : 0;
   return (
     <div className="gov-tourism-content">
       <section className="gov-metric-grid">{metrics.map(({ label, value, note, icon: Icon }) => <article className="gov-metric-card" key={label}><span className="gov-metric-icon"><Icon size={18} /></span><small>{label}</small><strong>{value}</strong><span>{note}</span></article>)}</section>
@@ -385,11 +390,47 @@ function OverviewPanel({ data, setTab }: { data: GovernmentData; setTab: (tab: T
         </section>
         <section className="gov-panel gov-mix-panel">
           <div className="gov-panel-heading"><div><span className="travel-eyebrow">KOMPOSISI WISATAWAN</span><h2>WISNUS & WISMAN</h2></div></div>
-          <div className="gov-visitor-split"><div><strong>{data.stats.wisnus.toLocaleString("id-ID")}</strong><span>Wisatawan nusantara</span></div><div><strong>{data.stats.wisman.toLocaleString("id-ID")}</strong><span>Wisatawan mancanegara</span></div></div>
-          <div className="gov-share-track"><span style={{ width: `${data.stats.wisnus + data.stats.wisman ? data.stats.wisnus / (data.stats.wisnus + data.stats.wisman) * 100 : 0}%` }} /></div>
+          <div className="gov-visitor-composition">
+            <div
+              className="gov-visitor-donut"
+              role="img"
+              aria-label={`Dari ${travelerTotal.toLocaleString("id-ID")} wisatawan, ${data.stats.wisnus.toLocaleString("id-ID")} WISNUS dan ${data.stats.wisman.toLocaleString("id-ID")} WISMAN`}
+              style={{ background: `conic-gradient(#64836a 0 ${wisnusShare}%, #e5ece5 ${wisnusShare}% 100%)` }}
+            >
+              <div><strong>{travelerTotal.toLocaleString("id-ID")}</strong><span>Wisatawan</span></div>
+            </div>
+            <div className="gov-visitor-legend">
+              <div><span><i aria-hidden="true" /> Wisatawan nusantara</span><strong>{data.stats.wisnus.toLocaleString("id-ID")}</strong></div>
+              <div><span><i className="is-international" aria-hidden="true" /> Wisatawan mancanegara</span><strong>{data.stats.wisman.toLocaleString("id-ID")}</strong></div>
+            </div>
+          </div>
           <button className="gov-inline-action" type="button" onClick={() => setTab("identities")}>Tinjau identitas wisatawan <ChevronRight size={15} /></button>
         </section>
       </div>
+      <section className="gov-panel gov-recent-transactions">
+        <div className="gov-panel-heading">
+          <div><span className="travel-eyebrow">AKTIVITAS TERBARU</span><h2>Transaksi terkini</h2><p>Pesanan terbaru; data identitas wisatawan tidak ditampilkan.</p></div>
+          <button className="gov-inline-action" type="button" onClick={() => setTab("transactions")}>Semua transaksi <ChevronRight size={15} /></button>
+        </div>
+        {data.transactions.length ? (
+          <div className="gov-table-wrap">
+            <table className="gov-table">
+              <thead><tr><th>Pesanan</th><th>Destinasi</th><th>Tanggal kunjungan</th><th>Jumlah</th><th>Kategori</th><th>Status</th><th>Total</th></tr></thead>
+              <tbody>{data.transactions.slice(0, 6).map((transaction) => (
+                <tr key={transaction.id}>
+                  <td>{transaction.order_id}</td>
+                  <td>{transaction.destination_name}</td>
+                  <td>{transaction.visit_date}</td>
+                  <td>{transaction.quantity}</td>
+                  <td>{transaction.traveler_type?.toUpperCase()}</td>
+                  <td><span className={`gov-payment-status status-${transaction.payment_status}`}>{transaction.payment_status}</span></td>
+                  <td>{money(transaction.total)}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        ) : <p className="gov-empty-note">Belum ada transaksi yang tercatat.</p>}
+      </section>
       <section className="gov-panel gov-shortcuts-panel"><div className="gov-panel-heading"><div><span className="travel-eyebrow">AKSES CEPAT</span><h2>Kelola layanan wisata</h2></div></div><div className="gov-shortcuts">{tabs.slice(1, 6).map(({ id, label, icon: Icon }) => <button type="button" key={id} onClick={() => setTab(id)}><Icon size={18} /><span>{label}</span><ChevronRight size={14} /></button>)}</div></section>
     </div>
   );

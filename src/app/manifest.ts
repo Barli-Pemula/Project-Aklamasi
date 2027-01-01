@@ -18,7 +18,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     short_name: "SAGARA",
     description: "Eksplorasi destinasi, komunitas, dan pembelian tiket wisata Bali.",
     id: "/visitor",
-    start_url: wismanTicketHolder ? "/visitor/transactions" : "/login",
+    start_url: wismanTicketHolder ? "/visitor/events" : "/login",
     scope: wismanTicketHolder ? "/visitor/" : "/login",
     display: wismanTicketHolder ? "standalone" : "browser",
     background_color: "#f7f6f0",
