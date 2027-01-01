@@ -110,12 +110,12 @@ flowchart TD
     V0 --> G7
 ```
 
-### Screenshot live mobile tanpa bingkai
+### Screenshot live mobile dengan bingkai iPhone
 
-Screenshot berikut diambil langsung dari halaman aplikasi lokal pada lebar
-layar ponsel 393 px, tanpa bingkai perangkat atau dekorasi mockup. Tersedia
-tangkapan viewport 393 × 852 px dan tangkapan layar penuh untuk melihat konten
-di bawah lipatan. Pilih folder role untuk membuka seluruh screenshot pada role
+Screenshot berikut diambil langsung dari halaman aplikasi lokal pada viewport
+ponsel 393 × 852 px. Tangkapan viewport ditampilkan dengan bingkai bergaya
+iPhone; tangkapan full-page tetap tanpa bingkai agar konten di bawah lipatan
+tetap terbaca. Pilih folder role untuk membuka seluruh screenshot pada role
 tersebut.
 
 | Role | Cakupan |
